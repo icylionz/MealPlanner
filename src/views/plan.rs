@@ -4,9 +4,13 @@ use chrono::{NaiveDate, TimeDelta, Weekday};
 use maud::{Markup, html};
 use uuid::Uuid;
 
-use super::{amount, clock, empty, error_banner, icons, long_date, page_header, post_form, short_date};
-use crate::core::catalog::Catalog;
+use super::{
+    amount, clock, empty, error_banner, icons, long_date, money, page_header, post_form, short_date,
+};
+use crate::core::catalog::{Catalog, Estimate};
 use crate::core::planner::{Meal, Series};
+use crate::core::prep::SessionSummary;
+use crate::store::grocery::ListSummary;
 use crate::web::Ctx;
 
 fn iso(d: NaiveDate) -> String {
@@ -25,13 +29,46 @@ fn serves(n: f64) -> String {
 fn meta(m: &Meal, cat: &Catalog) -> String {
     let mut parts = vec![];
     if !m.title.is_empty() {
-        parts.push(m.recipes().iter().map(|r| cat.name(r.food_id)).collect::<Vec<_>>().join(", "));
+        parts.push(
+            m.recipes()
+                .iter()
+                .map(|r| cat.name(r.food_id))
+                .collect::<Vec<_>>()
+                .join(", "),
+        );
     }
     parts.push(serves(m.servings));
     if m.series_id.is_some() {
         parts.push("Repeats".into());
     }
     parts.join(" · ")
+}
+
+/// Estimated cost of every recipe in a meal at its servings (FR19).
+fn meal_cost(m: &Meal, cat: &Catalog) -> Estimate {
+    m.recipes().iter().fold(Estimate::default(), |a, r| {
+        let e = cat.estimate_servings(r.food_id, r.servings);
+        Estimate {
+            total: a.total + e.total,
+            priced: a.priced + e.priced,
+            leaves: a.leaves + e.leaves,
+        }
+    })
+}
+
+/// "About $12.40", with a note when some ingredients have no price. Empty when unknown.
+fn cost_line(m: &Meal, cat: &Catalog) -> Option<String> {
+    let e = meal_cost(m, cat);
+    e.known().then(|| {
+        let mut s = format!("About {}", money(e.total));
+        if e.partial() {
+            s.push_str(&format!(
+                " · {} of {} ingredients priced",
+                e.priced, e.leaves
+            ));
+        }
+        s
+    })
 }
 
 fn meal_row(ctx: &Ctx, m: &Meal, cat: &Catalog, past: bool) -> Markup {
@@ -56,15 +93,25 @@ pub enum When {
     Later,
 }
 
-pub fn today(ctx: &Ctx, day: NaiveDate, meals: &[(Meal, When)], cat: &Catalog, coming: &[(NaiveDate, usize)]) -> Markup {
+pub fn today(
+    ctx: &Ctx,
+    day: NaiveDate,
+    meals: &[(Meal, When)],
+    cat: &Catalog,
+    coming: &[(NaiveDate, usize)],
+    lists: &[ListSummary],
+    preps: &[SessionSummary],
+) -> Markup {
     let next = meals.iter().find(|(_, w)| *w == When::Next).map(|(m, _)| m);
     let all_past = !meals.is_empty() && next.is_none();
     html! {
         (page_header("Today", Some(&long_date(day, day)), html! {
             @if ctx.owner() {
-                a class="btn btn-primary" href=(new_meal(ctx, day)) { (icons::plus()) "Add meal" }
+                a class=(if meals.is_empty() { "btn" } else { "btn btn-primary" }) href=(new_meal(ctx, day)) { (icons::plus()) "Add meal" }
             }
         }))
+        div class="grid-aside today-grid" {
+        div {
         @if meals.is_empty() {
             @if ctx.owner() {
                 (empty("Nothing planned today", "Pick a time, then choose what you're making.", html! {
@@ -79,6 +126,7 @@ pub fn today(ctx: &Ctx, day: NaiveDate, meals: &[(Meal, When)], cat: &Catalog, c
                     p class="eyebrow" { "Up next · " (clock(&m.time)) }
                     h2 { (m.name(cat)) }
                     p { (meta(m, cat)) }
+                    @if let Some(c) = cost_line(m, cat) { p class="hero-cost" { (c) } }
                 }
             }
             @if all_past {
@@ -102,6 +150,52 @@ pub fn today(ctx: &Ctx, day: NaiveDate, meals: &[(Meal, When)], cat: &Catalog, c
                     }
                 }
             }
+        }
+        }
+        aside class="stack-lg" aria-label="Lists and prep" {
+            section {
+                h2 { "Grocery lists" }
+                @if lists.is_empty() {
+                    p class="plan-empty muted small" { "No open lists. " a href=(ctx.path("/grocery")) { "Open grocery" } }
+                } @else {
+                    ul class="list" {
+                        @for l in lists {
+                            li {
+                                a class="list-item" href=(ctx.path(&format!("/grocery/{}", l.id))) {
+                                    span class="grow" {
+                                        span class="title" { (l.name) }
+                                        span class="meta num" { (l.checked) " of " (l.total) " checked" }
+                                        @let pct = if l.total > 0 { l.checked * 100 / l.total } else { 0 };
+                                        span class="progress" role="presentation" { span style=(format!("width:{pct}%")) {} }
+                                    }
+                                    (icons::chevron_right())
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            section {
+                h2 { "Prep sessions" }
+                @if preps.is_empty() {
+                    p class="plan-empty muted small" { "Nothing to prep. " a href=(ctx.path("/prep")) { "Open prep" } }
+                } @else {
+                    ul class="list" {
+                        @for p in preps {
+                            li {
+                                a class="list-item" href=(ctx.path(&format!("/prep/{}", p.id))) {
+                                    span class="grow" {
+                                        span class="title" { (p.name) }
+                                        span class="meta" { (long_date(p.session_date, day)) " · " (p.food_count) @if p.food_count == 1 { " food" } @else { " foods" } }
+                                    }
+                                    (icons::chevron_right())
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         }
     }
 }
@@ -193,7 +287,15 @@ pub fn plan(ctx: &Ctx, p: &PlanPage) -> Markup {
     }
 }
 
-const WEEKDAYS: [Weekday; 7] = [Weekday::Mon, Weekday::Tue, Weekday::Wed, Weekday::Thu, Weekday::Fri, Weekday::Sat, Weekday::Sun];
+const WEEKDAYS: [Weekday; 7] = [
+    Weekday::Mon,
+    Weekday::Tue,
+    Weekday::Wed,
+    Weekday::Thu,
+    Weekday::Fri,
+    Weekday::Sat,
+    Weekday::Sun,
+];
 
 fn repeats(s: &Series) -> String {
     let until = s.until.format("%-d %B %Y");
@@ -258,6 +360,9 @@ pub fn meal(ctx: &Ctx, m: &Meal, cat: &Catalog, series: Option<&Series>) -> Mark
                     dl class="facts" {
                         dt { "When" } dd { (long_date(m.date, today)) ", " (clock(&m.time)) }
                         dt { "Servings" } dd class="num" { (amount(m.servings)) }
+                        @if let Some(c) = cost_line(m, cat) {
+                            dt { "Cost" } dd class="num" { (c) }
+                        }
                         @if m.series_id.is_some() {
                             dt { "Repeats" }
                             dd { (series.map(repeats).unwrap_or_else(|| "Part of a repeating meal".into())) }
@@ -346,7 +451,12 @@ pub struct MealForm {
 }
 
 fn saved(f: &MealForm) -> Markup {
-    let extras: Vec<&str> = f.extras.iter().map(|(n, _)| n.as_str()).filter(|n| !n.is_empty()).collect();
+    let extras: Vec<&str> = f
+        .extras
+        .iter()
+        .map(|(n, _)| n.as_str())
+        .filter(|n| !n.is_empty())
+        .collect();
     html! {
         section class="card stack" {
             h2 { "Saved version" }
@@ -363,7 +473,13 @@ fn saved(f: &MealForm) -> Markup {
     }
 }
 
-pub fn meal_editor(ctx: &Ctx, f: &MealForm, cat: &Catalog, error: Option<&str>, conflict: Option<&MealForm>) -> Markup {
+pub fn meal_editor(
+    ctx: &Ctx,
+    f: &MealForm,
+    cat: &Catalog,
+    error: Option<&str>,
+    conflict: Option<&MealForm>,
+) -> Markup {
     let (title, action, back) = match f.id {
         Some(id) => ("Edit meal", format!("/meals/{id}"), format!("/meals/{id}")),
         None => ("Add a meal", "/meals".to_string(), "/plan".to_string()),
@@ -468,4 +584,3 @@ pub fn meal_editor(ctx: &Ctx, f: &MealForm, cat: &Catalog, error: Option<&str>, 
         }))
     }
 }
-

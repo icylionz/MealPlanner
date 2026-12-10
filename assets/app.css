@@ -6,13 +6,13 @@
   --surface-2: #efebe1;
   --ink: #1d211e;
   --ink-2: #545a55;
-  --ink-3: #7d837e;
+  --ink-3: #666c67;
   --line: #e0dbcf;
   --line-strong: #c9c2b2;
   --accent: #2f5d46;
   --accent-ink: #ffffff;
   --accent-soft: #dfeadf;
-  --warm: #b8562f;
+  --warm: #9c4423;
   --warm-soft: #f6e2d7;
   --ok: #2f6b3f;
   --ok-soft: #e1efe2;
@@ -246,6 +246,7 @@ a.chip:hover { border-color: var(--line-strong); }
 .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: 10px; }
 .seg a, .seg label { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
 .seg a[aria-current="page"], .seg input:checked + span { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; margin: 0 -14px; border-radius: 8px; }
 
@@ -261,7 +262,8 @@ td.num, th.num { text-align: right; }
 .meal-time { font-weight: 650; color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 0.92rem; padding-top: 1px; }
 .meal-title { font-weight: 650; font-size: 1.05rem; }
 .meal-sub { color: var(--ink-2); font-size: 0.88rem; }
-.meal.past { opacity: 0.6; }
+.meal.past .meal-title, .meal.past .meal-time { color: var(--ink-2); font-weight: 550; }
+.meal.past .meal-sub { color: var(--ink-3); }
 .hero { background: var(--accent); color: var(--accent-ink); border-radius: var(--r-lg); padding: 20px; margin-bottom: 20px; text-decoration: none; display: block; }
 .hero .eyebrow { color: inherit; opacity: 0.8; }
 .hero h2 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; margin: 4px 0; }
@@ -304,12 +306,18 @@ td.num, th.num { text-align: right; }
 .ingredients li:first-child { border-top: 0; }
 .ingredients .q { min-width: 90px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 
+@media (pointer: coarse) { .btn-sm { min-height: 40px; } }
+
 /* ---------- Print ---------- */
 @media print {
   .sidebar, .topbar, .tabbar, .page-actions, .no-print, .banner { display: none !important; }
   body { background: #fff; color: #000; display: block !important; }
   .main { padding: 0; max-width: none; }
   .card, .list { box-shadow: none; border-color: #bbb; break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .table-wrap { overflow: visible; }
+  h1 { font-size: 1.5rem; }
+  .muted, .faint, .meta { color: #333; }
 }
 
 /* ---------- Auth ---------- */
@@ -359,3 +367,8 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .food-conflict { border-color: var(--warm); }
 .food-conflict td.pre { white-space: pre-line; overflow-wrap: anywhere; }
 .food-conflict th[scope="row"] { font-weight: 600; white-space: nowrap; }
+/* ---------- Today ---------- */
+.hero-cost { margin-top: 6px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.today-grid > aside { margin-top: 28px; }
+@media (min-width: 720px) { .today-grid > aside { margin-top: 0; } }
+.today-grid .progress { margin-top: 6px; }
