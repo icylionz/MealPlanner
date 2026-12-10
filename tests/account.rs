@@ -22,7 +22,7 @@ async fn signup_onboarding_and_login(db: PgPool) {
     c.get("/today").await.assert_redirect("/login");
     let bad = c.post("/login", &[("email", "ada@example.com"), ("password", "nope-nope")]).await;
     assert_eq!(bad.status, StatusCode::UNAUTHORIZED);
-    bad.assert_contains("don&#39;t match");
+    bad.assert_contains("don't match");
     c.post("/login", &[("email", "ADA@example.com"), ("password", "password123")]).await.assert_redirect("/today");
     c.get("/today").await.assert_ok();
 }
@@ -78,7 +78,7 @@ async fn invites_roles_and_ownership(db: PgPool) {
     x.signup("Xena", "x@example.com").await;
     let r = x.post("/welcome/join", &[("code", "NOPE")]).await;
     assert_eq!(r.status, StatusCode::UNPROCESSABLE_ENTITY);
-    r.assert_contains("isn&#39;t valid");
+    r.assert_contains("isn't valid");
     let code = o.invite_code().await;
     let id: uuid::Uuid = sqlx::query_scalar("SELECT id FROM invites WHERE code = $1").bind(&code).fetch_one(&o.db).await.unwrap();
     o.post(&format!("/household/invites/{id}/revoke"), &[]).await.assert_redirect("/household");
