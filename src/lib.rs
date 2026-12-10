@@ -1,6 +1,7 @@
 //! Meals: a household meal planner. Server-rendered, Postgres-backed.
 
 pub mod assets;
+pub mod cofid;
 pub mod config;
 pub mod core;
 pub mod store;
