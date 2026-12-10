@@ -344,3 +344,18 @@ td.num, th.num { text-align: right; }
 /* ---------- Data ---------- */
 .data-notes { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 input[type="file"] { max-width: 100%; }
+/* ---------- Foods ---------- */
+.foods-filters { margin-bottom: 16px; }
+.foods-filters .seg { justify-self: start; }
+.foods-pager { margin-top: 16px; }
+.food-desc { font-size: 1.05rem; white-space: pre-line; margin: 0; }
+input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
+.food-cost { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 4px; }
+.food-source { overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+.facts dt { font-weight: 600; font-size: 0.9rem; color: var(--ink-2); }
+.facts dd { margin: 0; }
+.food-editor, .food-import { max-width: 860px; }
+.food-conflict { border-color: var(--warm); }
+.food-conflict td.pre { white-space: pre-line; overflow-wrap: anywhere; }
+.food-conflict th[scope="row"] { font-weight: 600; white-space: nowrap; }

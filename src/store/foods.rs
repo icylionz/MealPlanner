@@ -104,3 +104,169 @@ pub async fn latest_costs(e: impl PgExecutor<'_>, hh: Uuid) -> sqlx::Result<Vec<
     .fetch_all(e)
     .await
 }
+
+/// A food's method, in order. Empty for foods outside the household.
+pub async fn steps(e: impl PgExecutor<'_>, hh: Uuid, food: Uuid) -> sqlx::Result<Vec<String>> {
+    sqlx::query_scalar(
+        "SELECT s.instruction FROM food_steps s JOIN foods f ON f.id = s.food_id
+         WHERE s.food_id = $1 AND f.household_id = $2 ORDER BY s.step_number",
+    )
+    .bind(food)
+    .bind(hh)
+    .fetch_all(e)
+    .await
+}
+
+/// The editable columns of a food, for create and update.
+#[derive(Clone, Debug, Default)]
+pub struct FoodWrite {
+    pub name: String,
+    pub description: String,
+    pub prep_time_min: i32,
+    pub cook_time_min: i32,
+    pub servings: f64,
+    pub yield_amount: Option<f64>,
+    pub default_unit: String,
+    pub density_g_per_ml: Option<f64>,
+    pub density_source: String,
+    pub source_url: String,
+    pub source_last_imported_at: Option<DateTime<Utc>>,
+}
+
+pub async fn create(e: impl PgExecutor<'_>, hh: Uuid, actor: Uuid, f: &FoodWrite) -> sqlx::Result<Uuid> {
+    sqlx::query_scalar(
+        "INSERT INTO foods (household_id, name, description, prep_time_min, cook_time_min, servings, yield_amount,
+             default_unit, density_g_per_ml, density_source, source_url, source_last_imported_at, created_by, updated_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13) RETURNING id",
+    )
+    .bind(hh)
+    .bind(&f.name)
+    .bind(&f.description)
+    .bind(f.prep_time_min)
+    .bind(f.cook_time_min)
+    .bind(f.servings)
+    .bind(f.yield_amount)
+    .bind(&f.default_unit)
+    .bind(f.density_g_per_ml)
+    .bind(&f.density_source)
+    .bind(&f.source_url)
+    .bind(f.source_last_imported_at)
+    .bind(actor)
+    .fetch_one(e)
+    .await
+}
+
+/// Updates a live food if `version` is still current; returns rows changed
+/// (0 = stale version, deleted or not in the household).
+pub async fn update(e: impl PgExecutor<'_>, hh: Uuid, id: Uuid, version: i32, actor: Uuid, f: &FoodWrite) -> sqlx::Result<u64> {
+    sqlx::query(
+        "UPDATE foods SET name = $4, description = $5, prep_time_min = $6, cook_time_min = $7, servings = $8,
+             yield_amount = $9, default_unit = $10, density_g_per_ml = $11, density_source = $12, source_url = $13,
+             source_last_imported_at = $14, updated_by = $15, updated_at = now(), version = version + 1
+         WHERE id = $1 AND household_id = $2 AND version = $3 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .bind(hh)
+    .bind(version)
+    .bind(&f.name)
+    .bind(&f.description)
+    .bind(f.prep_time_min)
+    .bind(f.cook_time_min)
+    .bind(f.servings)
+    .bind(f.yield_amount)
+    .bind(&f.default_unit)
+    .bind(f.density_g_per_ml)
+    .bind(&f.density_source)
+    .bind(&f.source_url)
+    .bind(f.source_last_imported_at)
+    .bind(actor)
+    .execute(e)
+    .await
+    .map(|r| r.rows_affected())
+}
+
+pub async fn soft_delete(e: impl PgExecutor<'_>, hh: Uuid, id: Uuid, actor: Uuid) -> sqlx::Result<u64> {
+    sqlx::query(
+        "UPDATE foods SET deleted_at = now(), updated_by = $3, updated_at = now(), version = version + 1
+         WHERE id = $1 AND household_id = $2 AND deleted_at IS NULL",
+    )
+    .bind(id)
+    .bind(hh)
+    .bind(actor)
+    .execute(e)
+    .await
+    .map(|r| r.rows_affected())
+}
+
+// The child-row writers below take a food id the caller has already checked
+// belongs to the household.
+
+pub async fn delete_components(e: impl PgExecutor<'_>, food: Uuid) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM food_components WHERE parent_food_id = $1").bind(food).execute(e).await.map(|_| ())
+}
+
+pub async fn insert_component(
+    e: impl PgExecutor<'_>,
+    parent: Uuid,
+    child: Uuid,
+    amount: f64,
+    unit: &str,
+    variant: &str,
+    sort: i32,
+) -> sqlx::Result<()> {
+    sqlx::query(
+        "INSERT INTO food_components (parent_food_id, child_food_id, amount, unit, variant_text, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6)",
+    )
+    .bind(parent)
+    .bind(child)
+    .bind(amount)
+    .bind(unit)
+    .bind(variant)
+    .bind(sort)
+    .execute(e)
+    .await
+    .map(|_| ())
+}
+
+pub async fn delete_steps(e: impl PgExecutor<'_>, food: Uuid) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM food_steps WHERE food_id = $1").bind(food).execute(e).await.map(|_| ())
+}
+
+pub async fn insert_step(e: impl PgExecutor<'_>, food: Uuid, n: i32, text: &str) -> sqlx::Result<()> {
+    sqlx::query("INSERT INTO food_steps (food_id, step_number, instruction) VALUES ($1, $2, $3)")
+        .bind(food)
+        .bind(n)
+        .bind(text)
+        .execute(e)
+        .await
+        .map(|_| ())
+}
+
+pub async fn delete_tags(e: impl PgExecutor<'_>, food: Uuid) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM food_tags WHERE food_id = $1").bind(food).execute(e).await.map(|_| ())
+}
+
+pub async fn insert_tag(e: impl PgExecutor<'_>, food: Uuid, tag: &str) -> sqlx::Result<()> {
+    sqlx::query("INSERT INTO food_tags (food_id, tag) VALUES ($1, $2) ON CONFLICT DO NOTHING")
+        .bind(food)
+        .bind(tag)
+        .execute(e)
+        .await
+        .map(|_| ())
+}
+
+pub async fn delete_aliases(e: impl PgExecutor<'_>, food: Uuid) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM food_aliases WHERE food_id = $1").bind(food).execute(e).await.map(|_| ())
+}
+
+/// Stamped with `clock_timestamp()` so aliases saved together keep their order.
+pub async fn insert_alias(e: impl PgExecutor<'_>, food: Uuid, alias: &str, actor: Uuid) -> sqlx::Result<()> {
+    sqlx::query("INSERT INTO food_aliases (food_id, alias, created_by, created_at) VALUES ($1, $2, $3, clock_timestamp())")
+        .bind(food)
+        .bind(alias)
+        .bind(actor)
+        .execute(e)
+        .await
+        .map(|_| ())
+}
