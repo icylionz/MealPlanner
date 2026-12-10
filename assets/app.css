@@ -315,3 +315,14 @@ td.num, th.num { text-align: right; }
 /* ---------- Auth ---------- */
 .auth { max-width: 460px; margin: 0 auto; }
 .auth-brand { margin: 0 0 20px; font-size: 1.15rem; }
+
+/* ---------- Grocery ---------- */
+.grocery-back { margin: 0 0 4px; }
+.grocery-back a { display: inline-flex; align-items: center; gap: 2px; text-decoration: none; }
+.grocery-body { margin-top: 20px; }
+.grocery-add { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.grocery-add input[name="name"] { grid-column: 1 / -1; }
+@media (min-width: 560px) { .grocery-add { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) auto; } .grocery-add input[name="name"] { grid-column: auto; } }
+.grocery-item .meta { display: block; }
+.grocery-total { font-family: var(--font-display); font-size: 1.6rem; margin: 0; }
+.grocery-mode { margin: 0 0 8px 30px; }
