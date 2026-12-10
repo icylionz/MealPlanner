@@ -61,26 +61,32 @@ impl Throttle {
         Throttle { threshold: threshold.max(1), window, block, attempts: Mutex::default() }
     }
 
-    fn blocked(&self, keys: &[String]) -> bool {
+    fn blocked(&self, keys: &[(String, usize)]) -> bool {
         let now = Instant::now();
         let map = self.attempts.lock().unwrap();
-        keys.iter().any(|k| map.get(k).and_then(|a| a.blocked_until).is_some_and(|t| now < t))
+        keys.iter().any(|(k, _)| map.get(k).and_then(|a| a.blocked_until).is_some_and(|t| now < t))
     }
 
-    fn fail(&self, keys: &[String]) {
+    /// Records a failure against each key; a key blocks once it reaches
+    /// `threshold * factor` failures inside the window.
+    fn fail(&self, keys: &[(String, usize)]) {
         let now = Instant::now();
         let mut map = self.attempts.lock().unwrap();
-        for k in keys {
+        for (k, factor) in keys {
             let a = map.entry(k.clone()).or_default();
             a.fails.retain(|t| now.duration_since(*t) < self.window);
             a.fails.push(now);
-            if a.fails.len() >= self.threshold {
+            if a.fails.len() >= self.threshold * factor {
                 a.blocked_until = Some(now + self.block);
                 a.fails.clear();
             }
         }
         if map.len() > 10_000 {
-            map.retain(|_, a| a.blocked_until.is_some_and(|t| now < t) || !a.fails.is_empty());
+            let window = self.window;
+            map.retain(|_, a| {
+                a.fails.retain(|t| now.duration_since(*t) < window);
+                a.blocked_until.is_some_and(|t| now < t) || !a.fails.is_empty()
+            });
         }
     }
 
@@ -93,6 +99,9 @@ pub fn hash_token(raw: &str) -> String {
     hex::encode(Sha256::digest(raw.as_bytes()))
 }
 
+/// Longest password accepted; bounds the hashing cost of a request.
+const MAX_PASSWORD: usize = 256;
+
 fn hash_password(pw: &str) -> Result<String> {
     let salt = SaltString::generate(&mut OsRng);
     Ok(Argon2::default().hash_password(pw.as_bytes(), &salt).map_err(|e| anyhow::anyhow!("hash: {e}"))?.to_string())
@@ -100,6 +109,17 @@ fn hash_password(pw: &str) -> Result<String> {
 
 fn verify_password(pw: &str, hash: &str) -> bool {
     PasswordHash::new(hash).is_ok_and(|h| Argon2::default().verify_password(pw.as_bytes(), &h).is_ok())
+}
+
+/// Argon2 is CPU-heavy: run it off the async workers.
+async fn hash_password_blocking(pw: &str) -> Result<String> {
+    let pw = pw.to_string();
+    tokio::task::spawn_blocking(move || hash_password(&pw)).await.map_err(|e| anyhow::anyhow!(e))?
+}
+
+async fn verify_password_blocking(pw: &str, hash: &str) -> bool {
+    let (pw, hash) = (pw.to_string(), hash.to_string());
+    tokio::task::spawn_blocking(move || verify_password(&pw, &hash)).await.unwrap_or(false)
 }
 
 static DUMMY_HASH: LazyLock<String> = LazyLock::new(|| hash_password("not-a-real-password").unwrap());
@@ -126,7 +146,10 @@ pub async fn signup(db: &PgPool, name: &str, email: &str, password: &str) -> Res
     if password.chars().count() < 8 {
         return invalid("Use a password of at least eight characters");
     }
-    let hash = hash_password(password)?;
+    if password.chars().count() > MAX_PASSWORD {
+        return invalid("Use a password of at most 256 characters");
+    }
+    let hash = hash_password_blocking(password).await?;
     match accounts::create_account(db, &email, &hash, name).await {
         Err(e) if is_unique(&e) => invalid("That email already has an account. Try signing in"),
         r => Ok(r?),
@@ -142,17 +165,19 @@ pub async fn login(
     ip: &str,
 ) -> Result<std::result::Result<Account, LoginError>> {
     let email = email.trim().to_lowercase();
-    let keys = [format!("ip:{ip}"), format!("email:{email}")];
+    // Per account, and per address with a higher bar: behind a proxy that
+    // hides client addresses, a low per-IP limit would lock everyone out.
+    let keys = [(format!("email:{email}"), 1), (format!("ip:{ip}"), 10)];
     if throttle.blocked(&keys) {
         metrics.inc("login_attempts_total{result=\"throttled\"}");
         return Ok(Err(LoginError::Throttled));
     }
     let acc = accounts::account_by_email(db, &email).await?;
     let hash = acc.as_ref().map_or(DUMMY_HASH.as_str(), |a| a.password_hash.as_str());
-    let ok = verify_password(password, hash);
+    let ok = password.len() <= 4 * MAX_PASSWORD && verify_password_blocking(password, hash).await;
     match acc {
         Some(acc) if ok => {
-            throttle.clear(&keys[1]);
+            throttle.clear(&keys[0].0);
             metrics.inc("login_attempts_total{result=\"success\"}");
             Ok(Ok(acc))
         }
@@ -222,13 +247,16 @@ pub async fn update_profile(db: &PgPool, account: Uuid, name: &str, email: &str)
 }
 
 pub async fn change_password(db: &PgPool, id: &Identity, current: &str, next: &str) -> Result<()> {
-    if !verify_password(current, &id.account.password_hash) {
+    if current.len() > 4 * MAX_PASSWORD || !verify_password_blocking(current, &id.account.password_hash).await {
         return invalid("That isn't your current password");
     }
     if next.chars().count() < 8 {
         return invalid("Use a new password of at least eight characters");
     }
-    let hash = hash_password(next)?;
+    if next.chars().count() > MAX_PASSWORD {
+        return invalid("Use a password of at most 256 characters");
+    }
+    let hash = hash_password_blocking(next).await?;
     let mut tx = db.begin().await?;
     accounts::update_password(&mut *tx, id.account.id, &hash).await?;
     accounts::delete_other_sessions(&mut *tx, id.account.id, &id.token).await?;
@@ -259,13 +287,13 @@ mod tests {
     #[test]
     fn throttle_blocks_after_threshold() {
         let t = Throttle::new(3, Duration::from_secs(60), Duration::from_secs(60));
-        let keys = ["ip:1".to_string(), "email:a".to_string()];
+        let keys = [("email:a".to_string(), 1), ("ip:1".to_string(), 10)];
         t.fail(&keys);
         t.fail(&keys);
         assert!(!t.blocked(&keys));
         t.fail(&keys);
         assert!(t.blocked(&keys));
-        assert!(t.blocked(&["email:a".to_string()]));
-        assert!(!t.blocked(&["email:b".to_string()]));
+        assert!(t.blocked(&[("email:a".to_string(), 1)]));
+        assert!(!t.blocked(&[("email:b".to_string(), 1), ("ip:1".to_string(), 10)]));
     }
 }

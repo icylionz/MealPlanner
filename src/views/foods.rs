@@ -235,7 +235,11 @@ pub fn detail(ctx: &Ctx, d: &Detail) -> Markup {
                         @if !f.source_url.is_empty() {
                             dt { "Source" }
                             dd {
-                                a class="food-source" href=(f.source_url) rel="noopener noreferrer nofollow" target="_blank" { (f.source_url) }
+                                @if crate::core::planner::valid_link(&f.source_url) {
+                                    a class="food-source" href=(f.source_url) rel="noopener noreferrer nofollow" target="_blank" { (f.source_url) }
+                                } @else {
+                                    span class="food-source" { (f.source_url) }
+                                }
                                 @if let Some(at) = f.imported_at { br; span class="faint small" { "Imported " (at.format("%-d %b %Y")) } }
                             }
                         }

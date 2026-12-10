@@ -479,7 +479,7 @@ async fn import_doc(db: &PgPool, hh: Uuid, actor: Uuid, data: &[u8], sections: &
         for f in &doc.foods {
             let name = f.name.trim();
             let bad_opt = |v: Option<f64>| v.is_some_and(|v| !positive(v));
-            if name.is_empty() || !positive(f.servings) || f.prep_time_min < 0 || f.cook_time_min < 0 || bad_opt(f.yield_amount) || bad_opt(f.density_g_per_ml) {
+            if name.is_empty() || !positive(f.servings) || f.prep_time_min < 0 || f.cook_time_min < 0 || bad_opt(f.yield_amount) || bad_opt(f.density_g_per_ml) || !valid_url(&f.source_url) {
                 sr.skipped += 1;
                 rep.note(format!("Skipped a food with a missing name or invalid values ({})", f.id));
                 continue;

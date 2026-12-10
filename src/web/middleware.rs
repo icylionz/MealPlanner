@@ -21,7 +21,9 @@ use super::ctx::{Ctx, ErrorMessage, Flash};
 use super::form::FormData;
 use crate::core::auth;
 
-const BODY_LIMIT: usize = 40 * 1024 * 1024;
+/// Urlencoded forms are buffered before auth for the CSRF check; keep them
+/// small. File uploads are multipart and limited by the router instead.
+const BODY_LIMIT: usize = 1024 * 1024;
 
 /// Reads one cookie from the request headers.
 pub fn cookie<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
@@ -71,7 +73,12 @@ pub async fn request_log(State(app): State<AppState>, mut req: Request, next: Ne
     let rid = hex::encode(buf);
     let ip = client_ip(&app, &req);
     req.extensions_mut().insert(ClientIp(ip.clone()));
-    let (method, path) = (req.method().clone(), req.uri().path().to_string());
+    let (method, mut path) = (req.method().clone(), req.uri().path().to_string());
+    // Invite codes are secrets; keep them out of the logs.
+    if let Some(i) = path.find("/join/") {
+        path.truncate(i + "/join/".len());
+        path.push('…');
+    }
     let mut res = next.run(req).await;
     res.headers_mut().insert("x-request-id", HeaderValue::from_str(&rid).unwrap());
     if !path.contains("/static/") && !path.ends_with("/healthz") {

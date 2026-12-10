@@ -128,13 +128,21 @@ fn public_ip(ip: IpAddr) -> bool {
                 || v.is_unspecified()
                 || v.is_multicast()
                 || o[0] == 0
-                || (o[0] == 100 && (64..128).contains(&o[1])))
+                || o[0] >= 240
+                || (o[0] == 100 && (64..128).contains(&o[1]))
+                || (o[0] == 192 && o[1] == 0 && o[2] == 0)
+                || (o[0] == 198 && (18..20).contains(&o[1])))
         }
         IpAddr::V6(v) => {
             if let Some(v4) = v.to_ipv4_mapped() {
                 return public_ip(IpAddr::V4(v4));
             }
-            let s = v.segments()[0];
+            let seg = v.segments();
+            // IPv4-compatible, NAT64 and 6to4 addresses embed an IPv4 target.
+            if seg[..6] == [0; 6] || seg[..6] == [0x64, 0xff9b, 0, 0, 0, 0] || seg[0] == 0x2002 {
+                return false;
+            }
+            let s = seg[0];
             !(v.is_loopback() || v.is_unspecified() || v.is_multicast() || (s & 0xfe00) == 0xfc00 || (s & 0xffc0) == 0xfe80)
         }
     }
