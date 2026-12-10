@@ -338,11 +338,12 @@ impl Catalog {
         for comp in &f.components {
             let Some(child) = self.get(comp.child_id) else { continue };
             let qty = comp.amount * factor;
-            if child.is_recipe() && depth < MAX_EXPAND_DEPTH {
-                if let Some(b) = self.batches(child, qty, &comp.unit) {
-                    self.expand_into(child, b, depth + 1, out);
-                    continue;
-                }
+            if child.is_recipe()
+                && depth < MAX_EXPAND_DEPTH
+                && let Some(b) = self.batches(child, qty, &comp.unit)
+            {
+                self.expand_into(child, b, depth + 1, out);
+                continue;
             }
             out.push(Leaf {
                 food_id: child.id,
@@ -436,10 +437,10 @@ impl Catalog {
     pub fn estimate(&self, f: &Food, amount: f64, unit: &str, depth: usize) -> Estimate {
         if let Some(cost) = self.costs.get(&f.id).filter(|c| c.amount > 0.0) {
             if f.is_recipe() {
-                if let (Some(want), Some(had)) = (self.batches(f, amount, unit), self.batches(f, cost.amount, &cost.unit)) {
-                    if had > 0.0 {
-                        return Estimate { total: cost.total * want / had, priced: 1, leaves: 1 };
-                    }
+                if let (Some(want), Some(had)) = (self.batches(f, amount, unit), self.batches(f, cost.amount, &cost.unit))
+                    && had > 0.0
+                {
+                    return Estimate { total: cost.total * want / had, priced: 1, leaves: 1 };
                 }
             } else if let Ok(conv) = units::convert(amount, unit, &cost.unit, f.density) {
                 return Estimate { total: cost.total / cost.amount * conv, priced: 1, leaves: 1 };

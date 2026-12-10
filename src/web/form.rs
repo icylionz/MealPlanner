@@ -13,7 +13,7 @@ impl<S: Send + Sync> FromRequest<S> for FormData {
 
     async fn from_request(req: Request, state: &S) -> Result<Self, Self::Rejection> {
         let bytes = Bytes::from_request(req, state).await.map_err(IntoResponse::into_response)?;
-        Ok(FormData::parse(&bytes).map_err(|_| (StatusCode::BAD_REQUEST, "bad form").into_response())?)
+        FormData::parse(&bytes).map_err(|_| (StatusCode::BAD_REQUEST, "bad form").into_response())
     }
 }
 

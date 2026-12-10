@@ -99,7 +99,7 @@ pub fn page(ctx: &Ctx, title: &str, body: Markup) -> Markup {
                 }
                 main id="main" class="main" {
                     @if let Some(f) = &ctx.flash {
-                        div class=(format!("banner banner-{}", if f.tone == "error" { "error" } else { "ok" })) role="status" { (f.text) }
+                        div class=(format!("banner banner-{}", match f.tone.as_str() { "error" => "error", "warn" => "warn", _ => "ok" })) role="status" { (f.text) }
                     }
                     (body)
                 }
