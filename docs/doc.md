@@ -2,14 +2,12 @@
 
 ## Implementation Authority
 
-- `docs/architecture.md` is the implementation architecture source of truth.
-- Prototype artifacts belong under `docs/prototype/`; no prototype files are currently checked into that path.
-- When restored, the prototype is not a suggestion. The shipped UI should match it and its design system strictly.
-- Any UI deviation requires user approval first, together with the reason, impact, and implementation plan.
+- `docs/rust/spec.md` is the implementation spec (Rust: axum, sqlx, maud). `docs/go-architecture.md` describes the earlier Go build, kept for reference.
+- The Rust build has a fresh UI design; there is no prototype to match.
 
 ## 1. Summary
 
-Build a mobile-first, responsive meal planner for shared households. Users can schedule meals, attach one or more foods/recipes to a scheduled meal, add aggregated ingredients to live grocery lists from a planned meal, food, or date range, organize prep sessions, import/export household data, and manage ingredient conversions including density-based volume↔weight conversion. The MVP is a server-hosted PWA + website built with a Go server-rendered stack.
+Build a mobile-first, responsive meal planner for shared households. Users can schedule meals, attach one or more foods/recipes to a scheduled meal, add aggregated ingredients to live grocery lists from a planned meal, food, or date range, organize prep sessions, import/export household data, and manage ingredient conversions including density-based volume↔weight conversion. The MVP is a server-hosted PWA + website built with a Rust server-rendered stack.
 
 ## 2. Personas & Goals
 

@@ -15,6 +15,7 @@ services:
       LOGIN_THROTTLE_WINDOW: "${LOGIN_THROTTLE_WINDOW:-10m}"
       LOGIN_THROTTLE_BLOCK_DURATION: "${LOGIN_THROTTLE_BLOCK_DURATION:-15m}"
       TRUSTED_PROXY_CIDRS: "${TRUSTED_PROXY_CIDRS:-}"
+      RUST_LOG: "${RUST_LOG:-info}"
     restart: unless-stopped
     depends_on:
       db:

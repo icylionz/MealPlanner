@@ -3,21 +3,15 @@
 Read these before making product, architecture, or UI decisions:
 
 1. `docs/doc.md` is the product requirements document.
-2. `docs/architecture.md` is the implementation architecture source of truth.
+2. `docs/rust/spec.md` is the implementation spec for this Rust build; `docs/rust/research.md` records the stack choice.
+3. `CLAUDE.md` holds the coding conventions and toolchain notes.
 
 ## UI Rules
 
-- The prototype is the required implementation target, not a suggestion.
-- Stick strictly to the prototype's design system, layout, information hierarchy, spacing, components, and interaction patterns.
-- Do not redesign, simplify, restyle, or "improve" the UI without explicit user approval.
-- If a deviation appears necessary, stop first and ask for permission.
-- Any proposed deviation must include:
-  - the reason it is needed,
-  - the impact on fidelity or behavior,
-  - the implementation plan for the change.
+- The Rust build has its own design (`assets/app.css`, `src/views/`). Keep new screens consistent with it: reuse its tokens and classes, sentence-case copy, one primary action per screen.
+- Every flow must work without JavaScript; HTMX `hx-boost` only enhances.
 
 ## Architecture Rules
 
-- Follow the stack and request contract documented in `docs/architecture.md`.
-- Keep the app SSR-first and multipage-first. HTMX enhances flows but must not be required for core usage.
-- Keep handlers thin, business logic in services, and data access behind repository or query boundaries.
+- SSR-first and multipage-first: full HTML pages, Post/Redirect/Get, no JSON or fragment tiers.
+- Keep handlers thin (`src/web`), business logic in services (`src/core`), SQL behind `src/store`.

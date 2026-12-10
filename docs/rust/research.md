@@ -9,7 +9,7 @@ performance for an SSR-first, multipage PostgreSQL web app (see `docs/doc.md`).
 | --- | --- | --- |
 | HTTP | **axum 0.8** on tokio | Maintained by the tokio team; the most-used Rust web framework; tower middleware ecosystem; top-tier throughput. Actix-web is as fast but has a smaller middleware ecosystem and its own runtime; Leptos/Dioxus are SPA/WASM-first, which fights the no-JS requirement. |
 | Middleware | **tower-http** | Compression, static files, request ids, body limits, trace layer. |
-| Database | **sqlx 0.9** (Postgres, runtime queries) | Async, pure Rust, built-in migrator, the de-facto choice with axum. Runtime `query_as` keeps builds free of a live DB; integration tests cover every query. Diesel is sync-first; SeaORM adds an ORM layer the app does not need. |
+| Database | **sqlx 0.8** (Postgres, runtime queries) | Async, pure Rust, built-in migrator, the de-facto choice with axum. Runtime `query_as` keeps builds free of a live DB; integration tests cover every query. Diesel is sync-first; SeaORM adds an ORM layer the app does not need. |
 | HTML | **maud** | Compile-time, auto-escaping HTML macros composed as plain functions (the closest Rust analogue to templ). Askama is equally viable; maud wins on composability of partials. |
 | Passwords | **argon2** (Argon2id) | OWASP's first recommendation. |
 | Dates | **chrono** + **chrono-tz** | sqlx `chrono` feature; IANA zones for `APP_TIMEZONE`. |
