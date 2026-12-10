@@ -341,3 +341,6 @@ td.num, th.num { text-align: right; }
 .prewrap { white-space: pre-line; }
 .editor-row.plan-extra { grid-template-columns: 1fr 110px; }
 @media (min-width: 720px) { .editor-row.plan-extra { grid-template-columns: 1fr 140px; } }
+/* ---------- Data ---------- */
+.data-notes { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+input[type="file"] { max-width: 100%; }
