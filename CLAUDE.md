@@ -29,6 +29,8 @@ rationale: `docs/rust/research.md`. Behavioural reference = the Go build on bran
   the layout. Every POST form uses `views::post_form` / `views::button_form` (CSRF). Links
   via `ctx.path("/x")` (BASE_PATH). Use existing CSS classes in `assets/app.css`; add new
   ones only in a section at the end of that file headed by `/* ---------- <Area> ---------- */`.
+- `src/web/mcp.rs`: MCP tools (rmcp) over the same `core` calls. A new user-facing action
+  needs a matching tool there; owner-only actions go through `owned()`. Tests: `tests/mcp.rs`.
 - Every query filters by the active household (`ctx.hh()`); child rows are checked to belong
   to it. Soft-deleted rows stay readable in history but are excluded from new work.
 - Every flow must work without JavaScript (HTMX `hx-boost` only enhances). No inline

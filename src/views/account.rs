@@ -3,6 +3,7 @@
 use maud::{Markup, html};
 
 use super::{avatar, error_banner, page_header, post_form};
+use crate::store::api_tokens::ApiToken;
 use crate::store::households::{Invite, MemberRow};
 use crate::web::Ctx;
 
@@ -243,7 +244,16 @@ pub fn household(ctx: &Ctx, members: &[MemberRow], invites: &[Invite], join_base
     }
 }
 
-pub fn settings(ctx: &Ctx, name: &str, email: &str, profile_error: Option<&str>, password_error: Option<&str>) -> Markup {
+/// The API token panel on the settings page. `created` holds a new token's
+/// raw value, shown this once.
+pub struct Tokens<'a> {
+    pub list: &'a [ApiToken],
+    pub created: Option<&'a str>,
+    pub error: Option<&'a str>,
+    pub mcp_url: &'a str,
+}
+
+pub fn settings(ctx: &Ctx, name: &str, email: &str, profile_error: Option<&str>, password_error: Option<&str>, tokens: &Tokens) -> Markup {
     html! {
         (page_header("Settings", Some("Your account, on every household you belong to."), html! {}))
         div class="grid-2" {
@@ -279,8 +289,58 @@ pub fn settings(ctx: &Ctx, name: &str, email: &str, profile_error: Option<&str>,
                 }))
             }
         }
+        (api_tokens(ctx, tokens))
         section class="section" {
             (post_form(ctx, "/logout", "", html! { button class="btn" type="submit" { "Sign out" } }))
+        }
+    }
+}
+
+fn api_tokens(ctx: &Ctx, t: &Tokens) -> Markup {
+    let fmt = |d: chrono::DateTime<chrono::Utc>| d.with_timezone(&ctx.app.cfg.timezone).format("%-d %b %Y").to_string();
+    html! {
+        section class="card stack section" id="tokens" {
+            h2 { "AI assistants" }
+            p class="muted small" {
+                "Connect an AI assistant that supports MCP, such as Claude, at "
+                code class="num" { (t.mcp_url) }
+                ". It can do anything you can do here, in the household it is working in. Treat a token like a password."
+            }
+            (error_banner(t.error))
+            @if let Some(raw) = t.created {
+                div class="banner banner-warn stack" role="status" {
+                    strong { "Copy this token now. It won't be shown again." }
+                    input type="text" readonly value=(raw) aria-label="New token" class="token-value";
+                    span class="small" {
+                        "For Claude Code: "
+                        code class="token-cmd" { "claude mcp add --transport http meals " (t.mcp_url) " --header \"Authorization: Bearer " (raw) "\"" }
+                    }
+                }
+            }
+            (post_form(ctx, "/settings/tokens", "form-row", html! {
+                div class="field grow" {
+                    label for="token-name" { "Token name" }
+                    input id="token-name" type="text" name="name" maxlength="100" placeholder="Claude on my laptop" required;
+                }
+                div class="field" { span class="label" { " " } button class="btn btn-primary" type="submit" { "Create token" } }
+            }))
+            @if !t.list.is_empty() {
+                ul class="list" {
+                    @for tok in t.list {
+                        li class="list-item" {
+                            div class="grow" {
+                                span class="title" { (tok.name) }
+                                span class="meta" {
+                                    "Created " (fmt(tok.created_at)) ". "
+                                    @match tok.last_used_at { Some(d) => { "Last used " (fmt(d)) "." } None => { "Not used yet." } }
+                                }
+                            }
+                            (super::button_form(ctx, &format!("/settings/tokens/{}/revoke", tok.id), "Revoke", "btn btn-sm btn-danger",
+                                Some("Revoke this token? Assistants using it will lose access.")))
+                        }
+                    }
+                }
+            }
         }
     }
 }

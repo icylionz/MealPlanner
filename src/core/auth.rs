@@ -14,6 +14,7 @@ use uuid::Uuid;
 
 use super::{Error, Metrics, Result, initials, invalid, is_unique};
 use crate::store::accounts::{self, Account};
+use crate::store::api_tokens::{self, ApiToken};
 use crate::store::households::{self as hh_store, HouseholdRef, Member};
 
 const SESSION_LIFETIME: chrono::TimeDelta = chrono::TimeDelta::days(30);
@@ -28,6 +29,8 @@ pub struct Identity {
     /// Active household; `None` before onboarding.
     pub household: Option<HouseholdRef>,
     pub member: Option<Member>,
+    /// Set when the caller authenticated with an API token, not a session.
+    pub api_token: Option<Uuid>,
 }
 
 impl Identity {
@@ -219,7 +222,63 @@ pub async fn resolve(db: &PgPool, raw: &str) -> Result<Option<Identity>> {
         Some(h) => hh_store::member(db, h.id, account.id).await?,
         None => None,
     };
-    Ok(Some(Identity { token, account, households, household, member }))
+    Ok(Some(Identity { token, account, households, household, member, api_token: None }))
+}
+
+/// API tokens are shown once; this prefix makes a leaked one recognisable.
+const API_TOKEN_PREFIX: &str = "mp_";
+const MAX_API_TOKENS: usize = 20;
+
+/// Creates a named API token and returns the raw value, the only time it is
+/// available.
+pub async fn create_api_token(db: &PgPool, account: Uuid, name: &str) -> Result<String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return invalid("Give the token a name, like the app that will use it");
+    }
+    if name.chars().count() > 100 {
+        return invalid("Use a name of at most 100 characters");
+    }
+    if api_tokens::list(db, account).await?.len() >= MAX_API_TOKENS {
+        return invalid("You have 20 tokens already. Revoke one you no longer use first");
+    }
+    let mut buf = [0u8; 32];
+    rand::thread_rng().fill_bytes(&mut buf);
+    let raw = format!("{API_TOKEN_PREFIX}{}", hex::encode(buf));
+    api_tokens::create(db, account, name, &hash_token(&raw)).await?;
+    Ok(raw)
+}
+
+pub async fn api_tokens(db: &PgPool, account: Uuid) -> Result<Vec<ApiToken>> {
+    Ok(api_tokens::list(db, account).await?)
+}
+
+pub async fn revoke_api_token(db: &PgPool, account: Uuid, id: Uuid) -> Result<()> {
+    match api_tokens::delete(db, account, id).await? {
+        0 => Err(Error::NotFound),
+        _ => Ok(()),
+    }
+}
+
+/// Resolves a raw API token into the caller, like `resolve` does for sessions.
+pub async fn resolve_api_token(db: &PgPool, raw: &str) -> Result<Option<Identity>> {
+    if !raw.starts_with(API_TOKEN_PREFIX) {
+        return Ok(None);
+    }
+    let token = hash_token(raw);
+    let Some(t) = api_tokens::touch(db, &token).await? else { return Ok(None) };
+    let account = accounts::account(db, t.account_id).await?;
+    let households = hh_store::for_account(db, account.id).await?;
+    let mut household = households.iter().find(|h| Some(h.id) == t.active_household_id).cloned();
+    if household.is_none() && !households.is_empty() {
+        household = Some(households[0].clone());
+        api_tokens::set_household(db, t.id, Some(households[0].id)).await?;
+    }
+    let member = match &household {
+        Some(h) => hh_store::member(db, h.id, account.id).await?,
+        None => None,
+    };
+    Ok(Some(Identity { token, account, households, household, member, api_token: Some(t.id) }))
 }
 
 pub async fn logout(db: &PgPool, raw: &str) -> Result<()> {
@@ -228,7 +287,10 @@ pub async fn logout(db: &PgPool, raw: &str) -> Result<()> {
 
 pub async fn switch_household(db: &PgPool, id: &Identity, hh: Uuid) -> Result<()> {
     hh_store::member(db, hh, id.account.id).await?.ok_or(Error::NotFound)?;
-    Ok(accounts::set_session_household(db, &id.token, Some(hh)).await?)
+    match id.api_token {
+        Some(t) => Ok(api_tokens::set_household(db, t, Some(hh)).await?),
+        None => Ok(accounts::set_session_household(db, &id.token, Some(hh)).await?),
+    }
 }
 
 pub async fn update_profile(db: &PgPool, account: Uuid, name: &str, email: &str) -> Result<()> {

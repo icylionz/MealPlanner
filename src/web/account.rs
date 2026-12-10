@@ -41,6 +41,8 @@ pub fn member_routes() -> Router<AppState> {
         .route("/settings", get(settings_page))
         .route("/settings/profile", post(settings_profile))
         .route("/settings/password", post(settings_password))
+        .route("/settings/tokens", post(token_create))
+        .route("/settings/tokens/{id}/revoke", post(token_revoke))
 }
 
 pub fn owner_routes() -> Router<AppState> {
@@ -184,13 +186,18 @@ async fn welcome_join(ctx: Ctx, f: FormData) -> HResult {
     }
 }
 
-fn join_base(ctx: &Ctx, headers: &HeaderMap) -> String {
+/// "scheme://host" as the browser sees this app.
+fn origin(ctx: &Ctx, headers: &HeaderMap) -> String {
     let host = headers.get(header::HOST).and_then(|h| h.to_str().ok()).unwrap_or("localhost");
     let scheme = headers
         .get("x-forwarded-proto")
         .and_then(|h| h.to_str().ok())
         .unwrap_or(if ctx.app.cfg.production() { "https" } else { "http" });
-    format!("{scheme}://{host}{}", ctx.path("/join/"))
+    format!("{scheme}://{host}")
+}
+
+fn join_base(ctx: &Ctx, headers: &HeaderMap) -> String {
+    format!("{}{}", origin(ctx, headers), ctx.path("/join/"))
 }
 
 async fn render_household(ctx: &Ctx, headers: &HeaderMap, status: StatusCode, error: Option<&str>) -> HResult {
@@ -282,18 +289,50 @@ async fn member_make_owner(ctx: Ctx, headers: HeaderMap, Path(member): Path<Uuid
     household_result(&ctx, &headers, r, &format!("{} is now the owner.", target.name)).await
 }
 
-async fn settings_page(ctx: Ctx) -> Response {
+/// The settings page. `form` echoes a rejected profile edit; `token` is a
+/// just-created token or a token error.
+async fn render_settings(
+    ctx: &Ctx,
+    headers: &HeaderMap,
+    status: StatusCode,
+    form: Option<(&str, &str)>,
+    errors: (Option<&str>, Option<&str>),
+    token: Result<Option<&str>, &str>,
+) -> HResult {
     let a = &ctx.id().account;
-    ctx.render("Settings", v::settings(&ctx, &a.name, &a.email, None, None))
+    let (name, email) = form.unwrap_or((&a.name, &a.email));
+    let list = auth::api_tokens(&ctx.app.db, a.id).await?;
+    let mcp_url = format!("{}{}", origin(ctx, headers), ctx.path("/mcp"));
+    let tokens = v::Tokens { list: &list, created: token.ok().flatten(), error: token.err(), mcp_url: &mcp_url };
+    Ok(ctx.render_status(status, "Settings", v::settings(ctx, name, email, errors.0, errors.1, &tokens)))
 }
 
-async fn settings_profile(ctx: Ctx, f: FormData) -> HResult {
+async fn settings_page(ctx: Ctx, headers: HeaderMap) -> HResult {
+    render_settings(&ctx, &headers, StatusCode::OK, None, (None, None), Ok(None)).await
+}
+
+/// Renders the page directly instead of redirecting: the raw token must not
+/// travel in the flash cookie.
+async fn token_create(ctx: Ctx, headers: HeaderMap, f: FormData) -> HResult {
+    match auth::create_api_token(&ctx.app.db, ctx.actor(), f.get("name")).await {
+        Ok(raw) => render_settings(&ctx, &headers, StatusCode::OK, None, (None, None), Ok(Some(&raw))).await,
+        Err(Error::Invalid(m)) => render_settings(&ctx, &headers, StatusCode::UNPROCESSABLE_ENTITY, None, (None, None), Err(&m)).await,
+        Err(e) => Err(e.into()),
+    }
+}
+
+async fn token_revoke(ctx: Ctx, Path(id): Path<Uuid>) -> HResult {
+    auth::revoke_api_token(&ctx.app.db, ctx.actor(), id).await?;
+    ctx.flash("ok", "Token revoked.");
+    Ok(ctx.redirect("/settings"))
+}
+
+async fn settings_profile(ctx: Ctx, headers: HeaderMap, f: FormData) -> HResult {
     match auth::update_profile(&ctx.app.db, ctx.actor(), f.get("name"), f.get("email")).await {
-        Err(Error::Invalid(m)) => Ok(ctx.render_status(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "Settings",
-            v::settings(&ctx, f.get("name"), f.get("email"), Some(&m), None),
-        )),
+        Err(Error::Invalid(m)) => {
+            let form = Some((f.get("name"), f.get("email")));
+            render_settings(&ctx, &headers, StatusCode::UNPROCESSABLE_ENTITY, form, (Some(&m), None), Ok(None)).await
+        }
         Err(e) => Err(e.into()),
         Ok(()) => {
             ctx.flash("ok", "Profile saved.");
@@ -302,16 +341,9 @@ async fn settings_profile(ctx: Ctx, f: FormData) -> HResult {
     }
 }
 
-async fn settings_password(ctx: Ctx, f: FormData) -> HResult {
+async fn settings_password(ctx: Ctx, headers: HeaderMap, f: FormData) -> HResult {
     match auth::change_password(&ctx.app.db, ctx.id(), f.get("current"), f.get("new")).await {
-        Err(Error::Invalid(m)) => {
-            let a = &ctx.id().account;
-            Ok(ctx.render_status(
-                StatusCode::UNPROCESSABLE_ENTITY,
-                "Settings",
-                v::settings(&ctx, &a.name, &a.email, None, Some(&m)),
-            ))
-        }
+        Err(Error::Invalid(m)) => render_settings(&ctx, &headers, StatusCode::UNPROCESSABLE_ENTITY, None, (None, Some(&m)), Ok(None)).await,
         Err(e) => Err(e.into()),
         Ok(()) => {
             ctx.flash("ok", "Password changed. Other devices have been signed out.");

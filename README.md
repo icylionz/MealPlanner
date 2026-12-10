@@ -50,6 +50,20 @@ Seed the Starter Template once, before households are created:
 ./seed-foods              # or: -file cofid.xlsx, -dry-run
 ```
 
+## AI assistants (MCP)
+
+`{BASE_PATH}/mcp` is a Model Context Protocol endpoint (streamable HTTP, stateless) with a
+tool for every action in the app. Create a token under Settings → AI assistants, then e.g.:
+
+```sh
+claude mcp add --transport http meals https://host/mealplanner-rs/mcp \
+  --header "Authorization: Bearer mp_…"
+```
+
+Tools act in the token's active household (`whoami`, `switch_household`) with the account's
+role: members read and tick grocery items, owners change everything. Tokens can be revoked
+on the same page. Sign-up, sign-in and password changes are web-only.
+
 ## Configuration
 
 | Variable | Purpose |

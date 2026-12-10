@@ -6,6 +6,7 @@ mod data;
 mod foods;
 mod form;
 mod grocery;
+mod mcp;
 mod middleware;
 mod plan;
 mod prep;
@@ -73,12 +74,18 @@ pub fn router(state: AppState) -> Router {
         .layer(axum::middleware::from_fn_with_state(state.clone(), middleware::session))
         .layer(axum::middleware::from_fn_with_state(state.clone(), middleware::csrf));
 
+    // Token-authenticated, so outside the session and CSRF layers.
+    let mcp = Router::new()
+        .route_service("/mcp", mcp::service(state.clone()))
+        .route_layer(axum::middleware::from_fn_with_state(state.clone(), mcp::require_token));
+
     let root = Router::new()
         .route("/static/{*path}", get(crate::assets::serve))
         .route("/healthz", get(|| async { "ok" }))
         .route("/metrics", get(metrics))
         .route("/manifest.webmanifest", get(crate::assets::manifest))
         .route("/sw.js", get(crate::assets::service_worker))
+        .merge(mcp)
         .merge(app)
         .fallback(not_found)
         .layer(DefaultBodyLimit::max(40 * 1024 * 1024))

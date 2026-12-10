@@ -375,3 +375,7 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .date-nav form.cluster { flex-wrap: nowrap; }
 .date-nav .plan-jump { width: auto; min-height: 36px; }
 @media (max-width: 899px) { .week-day { min-height: 0; } }
+
+/* ---------- API tokens ---------- */
+.token-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+.token-cmd { display: block; margin-top: 4px; font-size: .8rem; overflow-wrap: anywhere; }

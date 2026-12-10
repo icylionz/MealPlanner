@@ -2,6 +2,7 @@
 //! services can call it on the pool or inside their own transaction.
 
 pub mod accounts;
+pub mod api_tokens;
 pub mod foods;
 pub mod grocery;
 pub mod households;

@@ -26,7 +26,9 @@ hmac = "0.12"
 ipnet = "2"
 maud = { version = "0.27", features = ["axum"] }
 rand = "0.8"
+rmcp = { version = "3.13", features = ["transport-streamable-http-server"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip"] }
+schemars = { version = "1", features = ["uuid1"] }
 scraper = "0.23"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
