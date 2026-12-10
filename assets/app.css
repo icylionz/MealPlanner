@@ -372,3 +372,6 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .today-grid > aside { margin-top: 28px; }
 @media (min-width: 720px) { .today-grid > aside { margin-top: 0; } }
 .today-grid .progress { margin-top: 6px; }
+.date-nav form.cluster { flex-wrap: nowrap; }
+.date-nav .plan-jump { width: auto; min-height: 36px; }
+@media (max-width: 899px) { .week-day { min-height: 0; } }
