@@ -315,3 +315,14 @@ td.num, th.num { text-align: right; }
 /* ---------- Auth ---------- */
 .auth { max-width: 460px; margin: 0 auto; }
 .auth-brand { margin: 0 0 20px; font-size: 1.15rem; }
+
+/* ---------- Plan ---------- */
+.meal-title, .meal-sub { display: block; }
+.list .meal:hover { background: var(--surface-2); }
+.plan-empty { padding: 12px 16px; border: 1px dashed var(--line-strong); border-radius: var(--r); }
+.plan-jump { width: auto; min-height: 34px; padding: 4px 10px; }
+.plan-narrow { max-width: 520px; }
+.plan-link { overflow-wrap: anywhere; }
+.prewrap { white-space: pre-line; }
+.editor-row.plan-extra { grid-template-columns: 1fr 110px; }
+@media (min-width: 720px) { .editor-row.plan-extra { grid-template-columns: 1fr 140px; } }
