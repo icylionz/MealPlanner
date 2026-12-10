@@ -89,10 +89,14 @@ pub fn router(state: AppState) -> Router {
     if base.is_empty() {
         root
     } else {
-        let to = format!("{base}/");
+        // `nest` matches "/base" but not "/base/"; send both that and the host
+        // root to the landing page.
+        let to = format!("{base}/today");
+        let to2 = to.clone();
         Router::new()
             .nest(&base, root)
-            .route("/", get(move || async move { Redirect::to(&to) }))
+            .route(&format!("{base}/"), get(move || async move { Redirect::to(&to) }))
+            .route("/", get(move || async move { Redirect::to(&to2) }))
     }
 }
 

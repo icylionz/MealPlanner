@@ -138,6 +138,10 @@ async fn base_path_and_health(db: PgPool) {
     let mut c = Client::with_config(db, cfg);
     assert_eq!(c.get("/meals/healthz").await.body, "ok");
     c.get("/meals/today").await.assert_redirect("/meals/login");
+    let r = c.get("/meals/").await;
+    assert!(r.status.is_redirection(), "{}", r.status);
+    assert_eq!(r.location.as_deref(), Some("/meals/today"));
+    c.get("/meals").await.assert_redirect("/meals/login");
     c.get("/meals/static/app.css").await.assert_ok();
     let r = c.get("/meals/login").await;
     r.assert_contains("action=\"/meals/login\"");
