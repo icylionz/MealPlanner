@@ -1,8 +1,4 @@
+target
 .git
 .env
-.cache
-bin
 tmp
-internal/db/sqlc
-**/*_templ.go
-internal/assets/static/app.css

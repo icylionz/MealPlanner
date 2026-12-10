@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Runs cargo from a Nix-provided Rust toolchain (the dev host has no rustup).
+exec nix shell nixpkgs#cargo nixpkgs#rustc nixpkgs#gcc nixpkgs#clippy nixpkgs#rustfmt -c cargo "$@"

@@ -1,0 +1,271 @@
+//! Accounts, sessions and the login throttle.
+
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, Instant};
+
+use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString, rand_core::OsRng};
+use argon2::Argon2;
+use chrono::Utc;
+use rand::RngCore;
+use sha2::{Digest, Sha256};
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use super::{Error, Metrics, Result, initials, invalid, is_unique};
+use crate::store::accounts::{self, Account};
+use crate::store::households::{self as hh_store, HouseholdRef, Member};
+
+const SESSION_LIFETIME: chrono::TimeDelta = chrono::TimeDelta::days(30);
+
+/// The signed-in caller of a request.
+#[derive(Clone, Debug)]
+pub struct Identity {
+    /// The hashed session key.
+    pub token: String,
+    pub account: Account,
+    pub households: Vec<HouseholdRef>,
+    /// Active household; `None` before onboarding.
+    pub household: Option<HouseholdRef>,
+    pub member: Option<Member>,
+}
+
+impl Identity {
+    pub fn owner(&self) -> bool {
+        self.household.as_ref().is_some_and(|h| h.role == "owner")
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum LoginError {
+    Bad,
+    Throttled,
+}
+
+/// Failed-login throttle keyed by IP and by email.
+pub struct Throttle {
+    threshold: usize,
+    window: Duration,
+    block: Duration,
+    attempts: Mutex<HashMap<String, Attempt>>,
+}
+
+#[derive(Default)]
+struct Attempt {
+    fails: Vec<Instant>,
+    blocked_until: Option<Instant>,
+}
+
+impl Throttle {
+    pub fn new(threshold: usize, window: Duration, block: Duration) -> Self {
+        Throttle { threshold: threshold.max(1), window, block, attempts: Mutex::default() }
+    }
+
+    fn blocked(&self, keys: &[String]) -> bool {
+        let now = Instant::now();
+        let map = self.attempts.lock().unwrap();
+        keys.iter().any(|k| map.get(k).and_then(|a| a.blocked_until).is_some_and(|t| now < t))
+    }
+
+    fn fail(&self, keys: &[String]) {
+        let now = Instant::now();
+        let mut map = self.attempts.lock().unwrap();
+        for k in keys {
+            let a = map.entry(k.clone()).or_default();
+            a.fails.retain(|t| now.duration_since(*t) < self.window);
+            a.fails.push(now);
+            if a.fails.len() >= self.threshold {
+                a.blocked_until = Some(now + self.block);
+                a.fails.clear();
+            }
+        }
+        if map.len() > 10_000 {
+            map.retain(|_, a| a.blocked_until.is_some_and(|t| now < t) || !a.fails.is_empty());
+        }
+    }
+
+    fn clear(&self, key: &str) {
+        self.attempts.lock().unwrap().remove(key);
+    }
+}
+
+pub fn hash_token(raw: &str) -> String {
+    hex::encode(Sha256::digest(raw.as_bytes()))
+}
+
+fn hash_password(pw: &str) -> Result<String> {
+    let salt = SaltString::generate(&mut OsRng);
+    Ok(Argon2::default().hash_password(pw.as_bytes(), &salt).map_err(|e| anyhow::anyhow!("hash: {e}"))?.to_string())
+}
+
+fn verify_password(pw: &str, hash: &str) -> bool {
+    PasswordHash::new(hash).is_ok_and(|h| Argon2::default().verify_password(pw.as_bytes(), &h).is_ok())
+}
+
+static DUMMY_HASH: LazyLock<String> = LazyLock::new(|| hash_password("not-a-real-password").unwrap());
+
+pub fn normalize_email(s: &str) -> Result<String> {
+    let s = s.trim();
+    let ok = s.len() <= 254
+        && !s.chars().any(char::is_whitespace)
+        && s.split_once('@').is_some_and(|(local, domain)| {
+            !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.') && !domain.contains('@')
+        });
+    if !ok {
+        return invalid("Enter a valid email address");
+    }
+    Ok(s.to_lowercase())
+}
+
+pub async fn signup(db: &PgPool, name: &str, email: &str, password: &str) -> Result<Account> {
+    let name = name.trim();
+    if name.is_empty() {
+        return invalid("Tell us what to call you");
+    }
+    let email = normalize_email(email)?;
+    if password.chars().count() < 8 {
+        return invalid("Use a password of at least eight characters");
+    }
+    let hash = hash_password(password)?;
+    match accounts::create_account(db, &email, &hash, name).await {
+        Err(e) if is_unique(&e) => invalid("That email already has an account. Try signing in"),
+        r => Ok(r?),
+    }
+}
+
+pub async fn login(
+    db: &PgPool,
+    throttle: &Throttle,
+    metrics: &Metrics,
+    email: &str,
+    password: &str,
+    ip: &str,
+) -> Result<std::result::Result<Account, LoginError>> {
+    let email = email.trim().to_lowercase();
+    let keys = [format!("ip:{ip}"), format!("email:{email}")];
+    if throttle.blocked(&keys) {
+        metrics.inc("login_attempts_total{result=\"throttled\"}");
+        return Ok(Err(LoginError::Throttled));
+    }
+    let acc = accounts::account_by_email(db, &email).await?;
+    let hash = acc.as_ref().map_or(DUMMY_HASH.as_str(), |a| a.password_hash.as_str());
+    let ok = verify_password(password, hash);
+    match acc {
+        Some(acc) if ok => {
+            throttle.clear(&keys[1]);
+            metrics.inc("login_attempts_total{result=\"success\"}");
+            Ok(Ok(acc))
+        }
+        _ => {
+            throttle.fail(&keys);
+            metrics.inc("login_attempts_total{result=\"failure\"}");
+            tracing::warn!(email = %email, ip = %ip, "login failed");
+            Ok(Err(LoginError::Bad))
+        }
+    }
+}
+
+/// Starts a session and returns the raw token for the cookie.
+pub async fn start_session(db: &PgPool, account: Uuid) -> Result<String> {
+    let mut buf = [0u8; 32];
+    rand::thread_rng().fill_bytes(&mut buf);
+    let raw = hex::encode(buf);
+    accounts::delete_expired_sessions(db).await?;
+    accounts::create_session(db, &hash_token(&raw), account, Utc::now() + SESSION_LIFETIME).await?;
+    Ok(raw)
+}
+
+/// Resolves a raw session token into the caller, choosing a default active
+/// household when none is set.
+pub async fn resolve(db: &PgPool, raw: &str) -> Result<Option<Identity>> {
+    if raw.is_empty() {
+        return Ok(None);
+    }
+    let token = hash_token(raw);
+    let Some(sess) = accounts::session(db, &token).await? else { return Ok(None) };
+    let account = accounts::account(db, sess.account_id).await?;
+    let households = hh_store::for_account(db, account.id).await?;
+    let mut household = households.iter().find(|h| Some(h.id) == sess.active_household_id).cloned();
+    if household.is_none() && !households.is_empty() {
+        household = Some(households[0].clone());
+        accounts::set_session_household(db, &token, Some(households[0].id)).await?;
+    }
+    let member = match &household {
+        Some(h) => hh_store::member(db, h.id, account.id).await?,
+        None => None,
+    };
+    Ok(Some(Identity { token, account, households, household, member }))
+}
+
+pub async fn logout(db: &PgPool, raw: &str) -> Result<()> {
+    Ok(accounts::delete_session(db, &hash_token(raw)).await?)
+}
+
+pub async fn switch_household(db: &PgPool, id: &Identity, hh: Uuid) -> Result<()> {
+    hh_store::member(db, hh, id.account.id).await?.ok_or(Error::NotFound)?;
+    Ok(accounts::set_session_household(db, &id.token, Some(hh)).await?)
+}
+
+pub async fn update_profile(db: &PgPool, account: Uuid, name: &str, email: &str) -> Result<()> {
+    let name = name.trim();
+    if name.is_empty() {
+        return invalid("Your name can't be empty");
+    }
+    let email = normalize_email(email)?;
+    let mut tx = db.begin().await?;
+    if let Err(e) = accounts::update_profile(&mut *tx, account, name, &email).await {
+        return if is_unique(&e) { invalid("That email is already used by another account") } else { Err(e.into()) };
+    }
+    hh_store::update_initials(&mut *tx, account, &initials(name)).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn change_password(db: &PgPool, id: &Identity, current: &str, next: &str) -> Result<()> {
+    if !verify_password(current, &id.account.password_hash) {
+        return invalid("That isn't your current password");
+    }
+    if next.chars().count() < 8 {
+        return invalid("Use a new password of at least eight characters");
+    }
+    let hash = hash_password(next)?;
+    let mut tx = db.begin().await?;
+    accounts::update_password(&mut *tx, id.account.id, &hash).await?;
+    accounts::delete_other_sessions(&mut *tx, id.account.id, &id.token).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn emails_validate() {
+        assert_eq!(normalize_email(" Ada@Example.com ").unwrap(), "ada@example.com");
+        for bad in ["", "ada", "ada@", "@x.com", "ada@localhost", "a b@x.com", "a@b@c.com", "ada@x."] {
+            assert!(normalize_email(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn passwords_round_trip() {
+        let h = hash_password("correct horse").unwrap();
+        assert!(verify_password("correct horse", &h));
+        assert!(!verify_password("wrong", &h));
+        assert!(!verify_password("x", "not-a-hash"));
+    }
+
+    #[test]
+    fn throttle_blocks_after_threshold() {
+        let t = Throttle::new(3, Duration::from_secs(60), Duration::from_secs(60));
+        let keys = ["ip:1".to_string(), "email:a".to_string()];
+        t.fail(&keys);
+        t.fail(&keys);
+        assert!(!t.blocked(&keys));
+        t.fail(&keys);
+        assert!(t.blocked(&keys));
+        assert!(t.blocked(&["email:a".to_string()]));
+        assert!(!t.blocked(&["email:b".to_string()]));
+    }
+}

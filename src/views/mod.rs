@@ -1,0 +1,133 @@
+//! Server-rendered HTML (maud). Pages are plain functions returning `Markup`;
+//! handlers wrap them with `Ctx::render`, which adds the layout.
+
+pub mod account;
+pub mod data;
+pub mod foods;
+pub mod grocery;
+pub mod icons;
+pub mod layout;
+pub mod plan;
+pub mod prep;
+
+use chrono::{Datelike, NaiveDate};
+use maud::{Markup, html};
+
+use crate::web::Ctx;
+
+/// The hidden CSRF field every POST form carries.
+pub fn csrf(ctx: &Ctx) -> Markup {
+    html! { input type="hidden" name="_csrf" value=(ctx.csrf); }
+}
+
+/// A POST form with CSRF. `class` may be empty.
+pub fn post_form(ctx: &Ctx, action: &str, class: &str, body: Markup) -> Markup {
+    html! {
+        form method="post" action=(ctx.path(action)) class=[(!class.is_empty()).then_some(class)] {
+            (csrf(ctx))
+            (body)
+        }
+    }
+}
+
+/// A one-button POST form, e.g. delete. `confirm` adds a no-JS-safe
+/// `hx-confirm` prompt when HTMX is present.
+pub fn button_form(ctx: &Ctx, action: &str, label: &str, class: &str, confirm: Option<&str>) -> Markup {
+    html! {
+        form method="post" action=(ctx.path(action)) class="inline" hx-confirm=[confirm] {
+            (csrf(ctx))
+            button type="submit" class=(class) { (label) }
+        }
+    }
+}
+
+/// Page title row with optional actions on the right.
+pub fn page_header(title: &str, subtitle: Option<&str>, actions: Markup) -> Markup {
+    html! {
+        header class="page-head" {
+            div {
+                h1 { (title) }
+                @if let Some(s) = subtitle { p class="muted" { (s) } }
+            }
+            div class="page-actions" { (actions) }
+        }
+    }
+}
+
+/// An empty state always offers a next action (PRD 5.4).
+pub fn empty(title: &str, text: &str, action: Markup) -> Markup {
+    html! {
+        div class="empty" {
+            h2 { (title) }
+            p class="muted" { (text) }
+            (action)
+        }
+    }
+}
+
+/// A form error banner.
+pub fn error_banner(msg: Option<&str>) -> Markup {
+    html! {
+        @if let Some(m) = msg {
+            div class="banner banner-error" role="alert" { (m) }
+        }
+    }
+}
+
+pub fn amount(v: f64) -> String {
+    crate::units::format(v)
+}
+
+/// "2 tbsp", "3", "250 g".
+pub fn qty(v: f64, unit: &str) -> String {
+    if unit.is_empty() { amount(v) } else { format!("{} {}", amount(v), unit) }
+}
+
+pub fn money(v: f64) -> String {
+    format!("${v:.2}")
+}
+
+/// "Mon 3 Mar".
+pub fn short_date(d: NaiveDate) -> String {
+    d.format("%a %-d %b").to_string()
+}
+
+/// "Monday 3 March", with Today/Tomorrow/Yesterday when relative to `today`.
+pub fn long_date(d: NaiveDate, today: NaiveDate) -> String {
+    match (d - today).num_days() {
+        0 => format!("Today, {}", d.format("%-d %B")),
+        1 => format!("Tomorrow, {}", d.format("%-d %B")),
+        -1 => format!("Yesterday, {}", d.format("%-d %B")),
+        _ if d.year() == today.year() => d.format("%A %-d %B").to_string(),
+        _ => d.format("%A %-d %B %Y").to_string(),
+    }
+}
+
+/// "18:30" → "6:30 pm".
+pub fn clock(t: &str) -> String {
+    match chrono::NaiveTime::parse_from_str(t, "%H:%M") {
+        Ok(t) => t.format("%-I:%M %P").to_string(),
+        Err(_) => t.to_string(),
+    }
+}
+
+/// A member avatar chip coloured by their member index ('1'..'8').
+pub fn avatar(initials: &str, colour: &str) -> Markup {
+    let c = colour.parse::<u8>().ok().filter(|c| (1..=8).contains(c)).unwrap_or(1);
+    html! { span class=(format!("avatar m{c}")) aria-hidden="true" { (initials) } }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dates_read_naturally() {
+        let today = NaiveDate::from_ymd_opt(2026, 3, 2).unwrap();
+        assert_eq!(long_date(today, today), "Today, 2 March");
+        assert_eq!(long_date(today.succ_opt().unwrap(), today), "Tomorrow, 3 March");
+        assert_eq!(long_date(NaiveDate::from_ymd_opt(2026, 3, 9).unwrap(), today), "Monday 9 March");
+        assert_eq!(clock("18:05"), "6:05 pm");
+        assert_eq!(qty(1.5, "cup"), "1.5 cup");
+    }
+}
