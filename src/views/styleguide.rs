@@ -77,7 +77,7 @@ pub fn page(ctx: &Ctx) -> Markup {
                     }
                     div class="cluster" {
                         button class="btn btn-primary btn-sm" type="button" { "Small" }
-                        button class="btn btn-sm" type="button" { (icons::chevron_left()) }
+                        button class="btn btn-sm" type="button" aria-label="Previous week" { (icons::chevron_left()) }
                         button class="btn btn-sm btn-danger" type="button" { "Remove" }
                         button class="btn btn-primary" type="button" disabled { "Disabled" }
                         button class="btn" type="button" disabled { "Disabled" }

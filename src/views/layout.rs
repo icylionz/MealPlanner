@@ -61,7 +61,7 @@ pub fn page(ctx: &Ctx, title: &str, body: Markup) -> Markup {
             body hx-boost="true" class=(if shell.is_some() { "with-nav" } else { "bare" }) {
                 a class="skip" href="#main" { "Skip to content" }
                 @if let Some((id, hh)) = shell {
-                    aside class="sidebar" {
+                    aside class="sidebar" aria-label="Household and navigation" {
                         a class="brand" href=(ctx.path("/today")) {
                             span class="brand-mark" { (icons::foods()) }
                             span { "Meals" }

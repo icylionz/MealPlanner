@@ -242,6 +242,7 @@ pub fn plan(ctx: &Ctx, p: &PlanPage) -> Markup {
             }
         }
         @if p.week {
+            h2 class="sr-only" { "Week of " (long_date(p.start, p.today)) }
             div class="week" {
                 @for (d, meals) in &days {
                     section class=(if *d == p.today { "week-day is-today" } else { "week-day" }) aria-label=(long_date(*d, p.today)) {
