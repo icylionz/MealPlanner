@@ -96,11 +96,6 @@
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121521' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   color-scheme: light;
 
-  /* Legacy names, kept until the last page moves to the system. */
-  --bg: var(--shelf); --surface: var(--carton); --surface-2: var(--carton-2);
-  --line-strong: var(--line-2); --accent: var(--brand); --accent-ink: var(--brand-ink);
-  --accent-soft: var(--brand-wash); --warm: var(--warn); --warm-soft: var(--warn-wash);
-  --font-display: var(--font); --shadow: var(--raise);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -459,19 +454,6 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
   .main { padding: 36px 44px 64px; width: 100%; }
 }
 
-/* ---------- Legacy page styles (moved to the system page by page) ---------- */
-/* ---------- Auth ---------- */
-.auth { max-width: 460px; margin: 0 auto; }
-.auth-brand { margin: 0 0 20px; font-size: 1.15rem; }
-
-/* ---------- Data ---------- */
-.data-notes { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
-input[type="file"] { max-width: 100%; }
-/* ---------- API tokens ---------- */
-.token-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
-.token-cmd { display: block; margin-top: 4px; font-size: .8rem; overflow-wrap: anywhere; }
-
-
 /* ---------- Style guide ---------- */
 .sg { display: grid; gap: var(--s7); }
 .sg-block { display: grid; gap: var(--s3); }
@@ -629,3 +611,26 @@ input.food-scale { width: 5.5em; min-height: 36px; padding: 4px 8px; text-align:
   .muted, .faint, .meta { color: #333; }
   .steps li::before { background: none; color: #000; border: 1.5px solid #000; }
 }
+
+/* ---------- Account ---------- */
+/* Signed-out pages and Welcome: a cobalt band behind the brand or greeting. */
+body.bare::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 300px; background: var(--shell); z-index: -1; }
+.auth { max-width: 460px; margin: 0 auto; }
+.auth > :first-child { color: var(--shell-ink); }
+.auth > :first-child .muted { color: var(--shell-ink-2); }
+.auth-brand { margin: 0 0 var(--s6); font-size: 2rem; }
+.auth-brand .brand-mark { width: 44px; height: 44px; border-radius: var(--r-lg); }
+.auth-brand .brand-mark .icon { width: 28px; height: 28px; }
+.auth .card { padding: var(--s6) var(--s5); box-shadow: var(--lift); border: 0; }
+.auth .card h1 { font-size: 2rem; }
+.auth :focus-visible { outline-color: var(--focus); }
+.auth > :first-child :focus-visible { outline-color: var(--shell-ink); }
+.member { flex-wrap: wrap; }
+.member .cluster { margin-left: auto; }
+@media (max-width: 559px) { .member .cluster { flex-basis: 100%; justify-content: flex-end; } }
+.card .list { box-shadow: none; }
+.token-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--t-small); }
+.token-cmd { display: block; margin-top: 4px; font-size: var(--t-tiny); overflow-wrap: anywhere; }
+
+/* ---------- Data ---------- */
+.data-notes { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }

@@ -144,7 +144,7 @@ pub fn household(ctx: &Ctx, members: &[MemberRow], invites: &[Invite], join_base
                     h2 { "People" }
                     ul class="list" {
                         @for m in members {
-                            li class="list-item" {
+                            li class="list-item member" {
                                 (avatar(&m.initials, &m.color))
                                 div class="grow" {
                                     span class="title" { (m.name) @if m.account_id == id.account.id { span class="faint" { " (you)" } } }
