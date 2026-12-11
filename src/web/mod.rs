@@ -10,6 +10,7 @@ mod mcp;
 mod middleware;
 mod plan;
 mod prep;
+mod styleguide;
 
 use std::sync::Arc;
 
@@ -53,7 +54,8 @@ pub fn router(state: AppState) -> Router {
         .merge(grocery::member_routes())
         .merge(prep::member_routes())
         .merge(data::member_routes())
-        .merge(account::member_routes());
+        .merge(account::member_routes())
+        .merge(styleguide::member_routes());
     // Routes that change household data: owners only.
     let owner = Router::new()
         .merge(plan::owner_routes())

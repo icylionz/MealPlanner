@@ -40,6 +40,7 @@ fn head(base: &str, title: &str) -> Markup {
             meta name="theme-color" content="#171a17" media="(prefers-color-scheme: dark)";
             meta name="htmx-config" content=r#"{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}"#;
             title { (title) " · Meals" }
+            link rel="preload" href=(format!("{base}/static/fonts/archivo-latin.woff2")) as="font" type="font/woff2" crossorigin;
             link rel="stylesheet" href=(format!("{base}/static/app.css?v={}", crate::assets::VERSION));
             link rel="manifest" href=(format!("{base}/manifest.webmanifest"));
             link rel="icon" href=(format!("{base}/static/icon.svg")) type="image/svg+xml";

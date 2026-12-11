@@ -16,6 +16,8 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("icon.svg", "image/svg+xml", include_bytes!("../assets/icon.svg")),
     ("icon-192.png", "image/png", include_bytes!("../assets/icon-192.png")),
     ("icon-512.png", "image/png", include_bytes!("../assets/icon-512.png")),
+    ("fonts/archivo-latin.woff2", "font/woff2", include_bytes!("../assets/fonts/archivo-latin.woff2")),
+    ("fonts/archivo-latin-ext.woff2", "font/woff2", include_bytes!("../assets/fonts/archivo-latin-ext.woff2")),
 ];
 
 pub async fn serve(Path(path): Path<String>) -> Response {

@@ -9,6 +9,7 @@ pub mod icons;
 pub mod layout;
 pub mod plan;
 pub mod prep;
+pub mod styleguide;
 
 use chrono::{Datelike, NaiveDate};
 use maud::{Markup, html};
@@ -51,6 +52,31 @@ pub fn page_header(title: &str, subtitle: Option<&str>, actions: Markup) -> Mark
             }
             div class="page-actions" { (actions) }
         }
+    }
+}
+
+/// A small "‹ Label" link back to the parent page.
+pub fn back(ctx: &Ctx, href: &str, label: &str) -> Markup {
+    html! { p class="back" { a href=(ctx.path(href)) { (icons::chevron_left()) (label) } } }
+}
+
+/// The range colour class ("r1".."r6") for a tag, stable across pages so an
+/// aisle keeps its colour everywhere. Untagged is "r0".
+pub fn range(tag: &str) -> &'static str {
+    const R: [&str; 6] = ["r1", "r2", "r3", "r4", "r5", "r6"];
+    if tag.trim().is_empty() {
+        return "r0";
+    }
+    let h = tag.trim().to_lowercase().bytes().fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
+    R[h as usize % R.len()]
+}
+
+/// The range colour for a meal time: mornings yellow, middays green, evenings tomato.
+pub fn slot(time: &str) -> &'static str {
+    match time.get(..2).and_then(|h| h.parse::<u32>().ok()) {
+        Some(h) if (4..11).contains(&h) => "r1",
+        Some(h) if (11..16).contains(&h) => "r2",
+        _ => "r3",
     }
 }
 
@@ -129,5 +155,15 @@ mod tests {
         assert_eq!(long_date(NaiveDate::from_ymd_opt(2026, 3, 9).unwrap(), today), "Monday 9 March");
         assert_eq!(clock("18:05"), "6:05 pm");
         assert_eq!(qty(1.5, "cup"), "1.5 cup");
+    }
+
+    #[test]
+    fn colours_are_stable() {
+        assert_eq!(range("Dairy"), range(" dairy "));
+        assert_eq!(range(""), "r0");
+        assert_eq!(slot("07:30"), "r1");
+        assert_eq!(slot("12:30"), "r2");
+        assert_eq!(slot("18:30"), "r3");
+        assert_eq!(slot("01:00"), "r3");
     }
 }
