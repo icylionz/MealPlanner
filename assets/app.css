@@ -290,8 +290,12 @@ input[type="file"]::file-selector-button { font: inherit; font-weight: 750; bord
 .form-row { display: grid; gap: var(--s3); }
 @media (min-width: 560px) { .form-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }
 .form-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: var(--s2); }
-fieldset { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s3) var(--s4) var(--s4); margin: 0; background: var(--carton); min-width: 0; }
-legend { font-weight: 800; font-stretch: var(--semi); font-size: var(--t-h3); padding: 0 6px; }
+fieldset { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s4); margin: 0; background: var(--carton); min-width: 0; box-shadow: var(--raise); }
+/* Floated so the legend sits inside the box as its heading, not on the border. */
+legend { float: left; width: 100%; padding: 0; margin: 0 0 var(--s3); font-weight: 800; font-stretch: var(--semi); font-size: var(--t-h3); }
+legend + * { clear: both; }
+fieldset.stack > legend { margin-bottom: 0; }
+fieldset fieldset { box-shadow: none; background: var(--carton-2); border: 0; }
 .editor-rows { display: grid; gap: 10px; }
 .editor-row { display: grid; gap: var(--s2); grid-template-columns: 1fr 1fr; padding: var(--s3); border-radius: var(--r); background: var(--carton-2); }
 .editor-row > .wide { grid-column: 1 / -1; }
@@ -615,6 +619,7 @@ span.week-add { color: var(--ink-3); font-weight: 600; }
   .week-today { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .plan-narrow { max-width: 520px; }
+.plan-editor { max-width: 760px; }
 .plan-link { overflow-wrap: anywhere; }
 .editor-row.plan-extra { grid-template-columns: 1fr 110px; }
 @media (min-width: 720px) { .editor-row.plan-extra { grid-template-columns: 1fr 140px; } }

@@ -310,7 +310,7 @@ fn repeats(s: &Series) -> String {
 pub fn meal(ctx: &Ctx, m: &Meal, cat: &Catalog, series: Option<&Series>) -> Markup {
     let today = ctx.today();
     html! {
-        p { a href=(ctx.path(&format!("/plan?view=day&date={}", iso(m.date)))) { "Back to plan" } }
+        (back(ctx, &format!("/plan?view=day&date={}", iso(m.date)), "Back to plan"))
         (page_header(&m.name(cat), Some(&format!("{}, {}", long_date(m.date, today), clock(&m.time))), html! {
             @if ctx.owner() {
                 a class="btn" href=(ctx.path(&format!("/grocery/generate?meal={}", m.id))) { (icons::grocery()) "Add to grocery list" }
