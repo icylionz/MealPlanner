@@ -178,8 +178,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .faint { color: var(--ink-3); }
 .small { font-size: var(--t-small); }
 .inline { display: inline; }
-.stack { display: grid; gap: var(--s3); }
-.stack-lg { display: grid; gap: var(--s6); }
+.stack { display: grid; gap: var(--s3); align-content: start; }
+.stack-lg { display: grid; gap: var(--s6); align-content: start; }
 .cluster { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .between { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
 .grid-2 { display: grid; gap: var(--s4); }

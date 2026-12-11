@@ -16,7 +16,7 @@ fn swatch(name: &str, var: &str, ink: &str) -> Markup {
 
 fn block(title: &str, body: Markup) -> Markup {
     html! {
-        section class="sg-block" {
+        section class="sg-block" id=(title.to_lowercase().replace(' ', "-")) {
             h2 { (title) }
             (body)
         }
@@ -67,7 +67,7 @@ pub fn page(ctx: &Ctx) -> Markup {
                 }
             }))
             (block("Buttons", html! {
-                div class="stack" id="buttons" {
+                div class="stack" {
                     div class="cluster" {
                         button class="btn btn-primary" type="button" { "Save meal" }
                         button class="btn btn-flash" type="button" { (icons::plus()) "Add ingredients" }
@@ -158,6 +158,50 @@ pub fn page(ctx: &Ctx) -> Markup {
                                 span class="count" { (items.len()) " left" }
                             }
                             ul class="list" { @for i in items { li class="list-item" { span class="grow title" { (i) } } } }
+                        }
+                    }
+                }
+            }))
+            (block("App pieces", html! {
+                div class="grid-2" {
+                    div class="stack" {
+                        h3 { "Grocery rows" }
+                        ul class="list" {
+                            @for (name, meta, q, done) in [("Onion", "diced", "4", false), ("Coconut milk", "", "800 ml", false), ("Basmati rice", "", "300 g", true)] {
+                                li class=(if done { "gi done" } else { "gi" }) {
+                                    div class="gi-toggle" { button type="button" aria-label=(format!("Check off {name}")) aria-pressed=(if done { "true" } else { "false" }) { (icons::check()) } }
+                                    div class="gi-name" { span class="name" { (name) } @if !meta.is_empty() { span class="meta" { (meta) } } }
+                                    span class="gi-qty num" { (q) }
+                                    div class="gi-price" { input type="text" placeholder="Price" aria-label=(format!("Price paid for {name}")) value=[done.then_some("2.10")]; }
+                                    a class="gi-more" href="#app-pieces" aria-label=(format!("Details for {name}")) { (icons::chevron_right()) }
+                                }
+                            }
+                        }
+                        h3 { "Meal rows" }
+                        ul class="list" {
+                            @for (t, name, sub, past) in [("07:30", "Overnight oats", "Serves 2", true), ("12:30", "Greek salad", "Serves 2", false), ("18:30", "Chicken curry, Rice", "Serves 4 · Repeats", false)] {
+                                li { a class=(if past { "meal past" } else { "meal" }) href="#app-pieces" {
+                                    span class=(format!("tag meal-time {}", if past { "r0" } else { slot(t) })) { (super::clock(t)) }
+                                    span { span class="meal-title" { (name) } span class="meal-sub" { (sub) } }
+                                } }
+                            }
+                        }
+                    }
+                    div class="stack" {
+                        h3 { "Next meal" }
+                        a class="hero" href="#app-pieces" {
+                            p class="hero-when" { "Up next " span class=(format!("tag {}", slot("12:30"))) { "12:30 pm" } }
+                            h2 { "Greek salad" }
+                            p { "Serves 2" }
+                        }
+                        h3 { "Week days" }
+                        div class="grid-2" {
+                            section class="week-day" { h3 { span { "Thu" } span class="num" { "10 Dec" } } a class="week-add" href="#app-pieces" { (icons::plus()) "Add" } }
+                            section class="week-day is-today" {
+                                h3 { span { "Fri" } span class="num" { "11 Dec" } }
+                                a class="week-meal" href="#app-pieces" { span class=(format!("tag {}", slot("18:30"))) { "6:30 pm" } b { "Chicken curry" } }
+                                a class="week-add" href="#app-pieces" { (icons::plus()) "Add" }
+                            }
                         }
                     }
                 }
