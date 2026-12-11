@@ -36,8 +36,8 @@ fn head(base: &str, title: &str) -> Markup {
         head {
             meta charset="utf-8";
             meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
-            meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)";
-            meta name="theme-color" content="#171a17" media="(prefers-color-scheme: dark)";
+            meta name="theme-color" content="#1b3fd1" media="(prefers-color-scheme: light)";
+            meta name="theme-color" content="#1c36a8" media="(prefers-color-scheme: dark)";
             meta name="htmx-config" content=r#"{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}"#;
             title { (title) " · Meals" }
             link rel="preload" href=(format!("{base}/static/fonts/archivo-latin.woff2")) as="font" type="font/woff2" crossorigin;
@@ -79,7 +79,7 @@ pub fn page(ctx: &Ctx, title: &str, body: Markup) -> Markup {
                             }
                         }
                         div class="sidebar-foot" {
-                            span class="muted small" { (id.account.name) }
+                            span { (id.account.name) }
                             form method="post" action=(ctx.path("/logout")) {
                                 (csrf(ctx))
                                 button class="link small" type="submit" { "Sign out" }
@@ -92,9 +92,9 @@ pub fn page(ctx: &Ctx, title: &str, body: Markup) -> Markup {
                             span { (hh.name) }
                         }
                         nav class="topbar-links" aria-label="More" {
-                            a href=(ctx.path("/household")) aria-label="Household" { (icons::household()) }
-                            a href=(ctx.path("/data")) aria-label="Data" { (icons::data()) }
-                            a href=(ctx.path("/settings")) aria-label="Settings" { (icons::settings()) }
+                            a href=(ctx.path("/household")) aria-label="Household" aria-current=[active(&ctx.route, "/household").then_some("page")] { (icons::household()) }
+                            a href=(ctx.path("/data")) aria-label="Data" aria-current=[active(&ctx.route, "/data").then_some("page")] { (icons::data()) }
+                            a href=(ctx.path("/settings")) aria-label="Settings" aria-current=[active(&ctx.route, "/settings").then_some("page")] { (icons::settings()) }
                         }
                     }
                 }
@@ -121,7 +121,7 @@ pub fn page(ctx: &Ctx, title: &str, body: Markup) -> Markup {
 pub fn error(ctx: &Ctx, status: StatusCode, msg: &str) -> Markup {
     html! {
         div class="empty error-page" {
-            p class="eyebrow" { (status.as_u16()) }
+            p class="code" { (status.as_u16()) }
             h1 { (msg) }
             p { a class="btn" href=(ctx.path("/")) { "Back to Meals" } }
         }
@@ -137,7 +137,7 @@ pub fn standalone_error(base: &str, status: StatusCode, msg: &str) -> Response {
             body class="bare" {
                 main class="main" {
                     div class="empty error-page" {
-                        p class="eyebrow" { (status.as_u16()) }
+                        p class="code" { (status.as_u16()) }
                         h1 { (msg) }
                         p { a class="btn" href=(format!("{base}/")) { "Back to Meals" } }
                     }

@@ -37,8 +37,8 @@ pub async fn manifest(State(app): State<AppState>) -> Response {
         "start_url": format!("{base}/today"),
         "scope": format!("{base}/"),
         "display": "standalone",
-        "background_color": "#f6f3ec",
-        "theme_color": "#2f5d46",
+        "background_color": "#eef0f5",
+        "theme_color": "#1b3fd1",
         "icons": [
             {"src": format!("{base}/static/icon-192.png"), "sizes": "192x192", "type": "image/png"},
             {"src": format!("{base}/static/icon-512.png"), "sizes": "512x512", "type": "image/png"},
