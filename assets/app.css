@@ -451,17 +451,7 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 }
 
 /* ---------- Legacy page styles (moved to the system page by page) ---------- */
-/* ---------- Today / Plan ---------- */
-.meal { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 14px 16px; text-decoration: none; color: inherit; }
-.meal-time { font-weight: 650; color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 0.92rem; padding-top: 1px; }
-.meal-title { font-weight: 650; font-size: 1.05rem; }
-.meal-sub { color: var(--ink-2); font-size: 0.88rem; }
-.meal.past .meal-title, .meal.past .meal-time { color: var(--ink-2); font-weight: 550; }
-.meal.past .meal-sub { color: var(--ink-3); }
-.hero { background: var(--accent); color: var(--accent-ink); border-radius: var(--r-lg); padding: 20px; margin-bottom: 20px; text-decoration: none; display: block; }
-.hero .eyebrow { color: inherit; opacity: 0.8; }
-.hero h2 { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; margin: 4px 0; }
-.hero p { margin: 0; opacity: 0.9; }
+/* ---------- Plan (legacy) ---------- */
 .day-group { margin-top: 24px; }
 .day-group > h2 { font-size: 0.95rem; color: var(--ink-2); font-weight: 650; }
 .day-group.is-today > h2 { color: var(--accent); }
@@ -513,9 +503,6 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
   .prep-print .prep-food { break-inside: avoid; }
 }
 /* ---------- Plan ---------- */
-.meal-title, .meal-sub { display: block; }
-.list .meal:hover { background: var(--surface-2); }
-.plan-empty { padding: 12px 16px; border: 1px dashed var(--line-strong); border-radius: var(--r); }
 .plan-jump { width: auto; min-height: 34px; padding: 4px 10px; }
 .plan-narrow { max-width: 520px; }
 .plan-link { overflow-wrap: anywhere; }
@@ -540,11 +527,6 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .food-conflict { border-color: var(--warm); }
 .food-conflict td.pre { white-space: pre-line; overflow-wrap: anywhere; }
 .food-conflict th[scope="row"] { font-weight: 600; white-space: nowrap; }
-/* ---------- Today ---------- */
-.hero-cost { margin-top: 6px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
-.today-grid > aside { margin-top: 28px; }
-@media (min-width: 720px) { .today-grid > aside { margin-top: 0; } }
-.today-grid .progress { margin-top: 6px; }
 .date-nav form.cluster { flex-wrap: nowrap; }
 .date-nav .plan-jump { width: auto; min-height: 36px; }
 @media (max-width: 899px) { .week-day { min-height: 0; } }
@@ -594,3 +576,23 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .grocery-aside .card > h2 { margin-bottom: var(--s2); }
 .grocery-mode { margin: 0 0 var(--s2) 34px; }
 .grocery-generate { max-width: 640px; }
+
+/* ---------- Today ---------- */
+/* A meal row: a range-coloured time tag, then the name. Shared with Plan. */
+.meal { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--s3); align-items: start; padding: 12px var(--s4); min-height: 56px; text-decoration: none; color: inherit; transition: background-color var(--dur) var(--ease); }
+.meal:hover { background: var(--carton-2); }
+.meal-time { min-height: 28px; font-size: var(--t-small); margin-top: 1px; }
+.meal-title { display: block; font-weight: 750; font-size: 1.05rem; overflow-wrap: anywhere; }
+.meal-sub { display: block; color: var(--ink-2); font-size: var(--t-small); }
+.meal.past .meal-title { color: var(--ink-2); font-weight: 600; }
+.meal.past .meal-sub { color: var(--ink-3); }
+/* The next meal: one size step up, outlined and lifted. */
+.hero { display: block; margin-bottom: var(--s4); padding: var(--s4) var(--s5) var(--s5); border: 2px solid var(--brand); border-radius: var(--r-lg); background: var(--carton); color: var(--ink); text-decoration: none; box-shadow: var(--lift); transition: transform var(--dur) var(--ease); }
+.hero:hover { transform: translateY(-1px); }
+.hero-when { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); font-size: var(--t-small); font-weight: 800; color: var(--brand-text); }
+.hero h2 { font-size: 1.6rem; font-weight: 850; font-stretch: var(--wide); margin: 0 0 4px; overflow-wrap: anywhere; }
+.hero p { margin: 0; color: var(--ink-2); }
+.hero .hero-cost { margin-top: 4px; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.today-done { font-weight: 650; }
+.plan-empty { padding: 12px 16px; border: 2px dashed var(--line-2); border-radius: var(--r-lg); background: var(--carton); }
+.list-item .progress { display: block; }

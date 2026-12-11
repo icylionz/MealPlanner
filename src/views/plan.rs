@@ -5,7 +5,7 @@ use maud::{Markup, html};
 use uuid::Uuid;
 
 use super::{
-    amount, clock, empty, error_banner, icons, long_date, money, page_header, post_form, short_date,
+    amount, back, clock, empty, error_banner, icons, long_date, money, page_header, post_form, short_date, slot,
 };
 use crate::core::catalog::{Catalog, Estimate};
 use crate::core::planner::{Meal, Series};
@@ -75,7 +75,7 @@ fn meal_row(ctx: &Ctx, m: &Meal, cat: &Catalog, past: bool) -> Markup {
     html! {
         li {
             a class=(if past { "meal past" } else { "meal" }) href=(ctx.path(&format!("/meals/{}", m.id))) {
-                span class="meal-time" { (clock(&m.time)) }
+                span class=(format!("tag meal-time {}", if past { "r0" } else { slot(&m.time) })) { (clock(&m.time)) }
                 span {
                     span class="meal-title" { (m.name(cat)) }
                     span class="meal-sub" { (meta(m, cat)) }
@@ -110,7 +110,7 @@ pub fn today(
                 a class=(if meals.is_empty() { "btn" } else { "btn btn-primary" }) href=(new_meal(ctx, day)) { (icons::plus()) "Add meal" }
             }
         }))
-        div class="grid-aside today-grid" {
+        div class="grid-aside" {
         div {
         @if meals.is_empty() {
             @if ctx.owner() {
@@ -123,14 +123,14 @@ pub fn today(
         } @else {
             @if let Some(m) = next {
                 a class="hero" href=(ctx.path(&format!("/meals/{}", m.id))) {
-                    p class="eyebrow" { "Up next · " (clock(&m.time)) }
+                    p class="hero-when" { "Up next " span class=(format!("tag {}", slot(&m.time))) { (clock(&m.time)) } }
                     h2 { (m.name(cat)) }
                     p { (meta(m, cat)) }
                     @if let Some(c) = cost_line(m, cat) { p class="hero-cost" { (c) } }
                 }
             }
             @if all_past {
-                p class="muted" { "That's everything for today." }
+                p class="muted today-done" { "That's everything for today." }
             }
             ul class="list" aria-label="Today's meals" {
                 @for (m, w) in meals { (meal_row(ctx, m, cat, *w == When::Past)) }
@@ -143,7 +143,7 @@ pub fn today(
                     li {
                         a class="list-item" href=(ctx.path(&format!("/plan?view=day&date={}", iso(*d)))) {
                             span class="grow title" { (long_date(*d, day)) }
-                            span class="end" {
+                            span class=(if *n == 0 { "end faint" } else { "end" }) {
                                 @match n { 0 => "Nothing planned", 1 => "1 meal", n => { (n) " meals" } }
                             }
                         }
