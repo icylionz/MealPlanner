@@ -6,8 +6,15 @@ use axum::response::{IntoResponse, Response};
 
 use crate::web::AppState;
 
-/// Cache-busting token for asset URLs.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Cache-busting token for asset URLs: a hash of every embedded file, so any
+/// change to the stylesheet, script or fonts gives browsers and the service
+/// worker a new URL and a new cache.
+pub static VERSION: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    let h = FILES.iter().flat_map(|(name, _, body)| name.bytes().chain(body.iter().copied())).fold(0xcbf29ce484222325u64, |h, b| {
+        (h ^ b as u64).wrapping_mul(0x100000001b3)
+    });
+    format!("{h:016x}")
+});
 
 const FILES: &[(&str, &str, &[u8])] = &[
     ("app.css", "text/css; charset=utf-8", include_bytes!("../assets/app.css")),
@@ -52,7 +59,7 @@ pub async fn manifest(State(app): State<AppState>) -> Response {
 pub async fn service_worker(State(app): State<AppState>) -> Response {
     let base = &app.cfg.base_path;
     let js = format!(
-        r#"const CACHE = "meals-{VERSION}";
+        r#"const CACHE = "meals-{version}";
 const STATIC = "{base}/static/";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(
@@ -66,7 +73,8 @@ self.addEventListener("fetch", (e) => {{
     return res;
   }}))));
 }});
-"#
+"#,
+        version = *VERSION
     );
     (
         [(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "no-cache")],
