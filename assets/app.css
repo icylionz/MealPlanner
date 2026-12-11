@@ -188,9 +188,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .cluster { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .between { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
 .grid-2 { display: grid; gap: var(--s4); }
+.grid-aside { display: grid; gap: var(--s6); align-items: start; }
+.grid-aside > * { min-width: 0; }
 @media (min-width: 720px) {
   .grid-2 { grid-template-columns: 1fr 1fr; }
-  .grid-aside { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s7); align-items: start; }
+  .grid-aside { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s7); }
 }
 .nowrap { white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }
@@ -510,8 +512,6 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 @media print {
   .prep-print .prep-food { break-inside: avoid; }
 }
-/* ---------- Grocery ---------- */
-.grocery-mode { margin: 0 0 8px 30px; }
 /* ---------- Plan ---------- */
 .meal-title, .meal-sub { display: block; }
 .list .meal:hover { background: var(--surface-2); }
@@ -592,3 +592,5 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .gi-more:hover { color: var(--brand-text); background: var(--carton-2); }
 .grocery-total { font-size: 2.25rem; font-weight: 900; font-stretch: var(--wide); line-height: 1; margin: 0; }
 .grocery-aside .card > h2 { margin-bottom: var(--s2); }
+.grocery-mode { margin: 0 0 var(--s2) 34px; }
+.grocery-generate { max-width: 640px; }
