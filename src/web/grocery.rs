@@ -77,7 +77,7 @@ async fn render_list_as(ctx: &Ctx, status: StatusCode, id: Uuid, by_tag: bool, e
     let view = svc::list(&ctx.app.db, ctx.hh(), id).await?;
     let name = view.list.name.clone();
     // Aisle bands only show when grouped, so only then load the tag colours.
-    let palette = if by_tag { Palette::new(Catalog::load(&ctx.app.db, ctx.hh()).await?.tags()) } else { Palette::default() };
+    let palette = if by_tag { Palette::of(&Catalog::load(&ctx.app.db, ctx.hh()).await?) } else { Palette::default() };
     Ok(ctx.render_status(status, &name, v::list(ctx, &view, by_tag, &palette, error)))
 }
 

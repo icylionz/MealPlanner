@@ -246,7 +246,7 @@ Six flat print colours, each with a fixed text colour, applied by the `.r1` to `
 - **Range Yellow** (#ffc928, ink text): breakfast (04:00 to 10:59).
 - **Range Leaf** (#0d8247, white text): lunch (11:00 to 15:59).
 - **Range Tomato** (#d63a22, white text): dinner and supper (16:00 onward).
-- **Range Sky** (#49b2f2, ink text), **Range Plum** (#7b47c8, white text), **Range Orange** (#ff8c1a, ink text): other food tags and grocery aisles. `Palette` (src/views/mod.rs) builds one map per household: breakfast, lunch and dinner keep their slot colours, other tags take the free colours in name order, and tags past six stay neutral (`r0`), so a tag has one colour on every page.
+- **Range Sky** (#49b2f2, ink text), **Range Plum** (#7b47c8, white text), **Range Orange** (#ff8c1a, ink text): other food tags and grocery aisles. `Palette` (src/views/mod.rs) builds one map per household: breakfast, lunch and dinner keep their slot colours; aisles (tags on ingredients) take colours next, in name order, sky, plum and orange first and then yellow, green and tomato (an aisle may share a colour with a meal-time tag, never with another aisle); recipe-only tags take what is left; anything past six stays neutral (`r0`). A tag has one colour on every page.
 
 ### Neutral
 - **Shelf** (#eef0f5; dark #0d1020): the page floor.

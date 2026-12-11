@@ -58,7 +58,7 @@ async fn list(ctx: Ctx, Query(q): Query<ListQuery>) -> HResult {
     if !filter.tag.is_empty() && !tags.contains(&filter.tag) {
         tags.push(filter.tag.clone());
     }
-    let palette = Palette::new(cat.tags());
+    let palette = Palette::of(&cat);
     let d = v::ListPage { filter: &filter, palette: &palette, foods: shown, tags, total: all.len(), page, pages };
     Ok(ctx.render("Foods", v::list(&ctx, &d)))
 }
@@ -74,7 +74,7 @@ async fn detail(ctx: Ctx, Path(id): Path<Uuid>, Query(q): Query<DetailQuery>) ->
     let cat = Catalog::load(&ctx.app.db, hh).await?;
     let f = cat.get(id).ok_or(Error::NotFound)?;
     let servings = units::parse_amount(&q.servings).filter(|s| s.is_finite() && *s > 0.0).unwrap_or(f.servings);
-    let palette = Palette::new(cat.tags());
+    let palette = Palette::of(&cat);
     let d = v::Detail {
         food: f,
         palette: &palette,

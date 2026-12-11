@@ -24,7 +24,7 @@ fn block(title: &str, body: Markup) -> Markup {
 }
 
 pub fn page(ctx: &Ctx) -> Markup {
-    let palette = Palette::new(["Produce", "Dairy", "Breakfast", "Lunch", "Dinner"]);
+    let palette = Palette::new(["Produce", "Dairy"], ["Breakfast", "Lunch", "Dinner"]);
     html! {
         (page_header("Style guide", Some("Every shared component, in each state."), html! {
             a class="btn btn-primary" href="#buttons" { (icons::plus()) "Primary action" }

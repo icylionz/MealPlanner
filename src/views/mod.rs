@@ -67,32 +67,55 @@ pub fn back(ctx: &Ctx, href: &str, label: &str) -> Markup {
 }
 
 /// The household's tag colours. Each tag gets one range colour ("r1".."r6")
-/// that it keeps on every page: breakfast, lunch and dinner wear their meal
-/// slot's colour, other tags take the free colours in name order, and tags
-/// beyond the six colours stay neutral ("r0").
+/// that it keeps on every page. Breakfast, lunch and dinner wear their meal
+/// slot's colour. Aisles (tags on ingredients) come next, in name order,
+/// starting with the colours no meal time uses; an aisle may share a colour
+/// with a meal-time tag but never with another aisle. Recipe-only tags take
+/// whatever is left, and anything past the six colours stays neutral ("r0").
 #[derive(Default)]
 pub struct Palette(std::collections::HashMap<String, &'static str>);
 
 impl Palette {
-    pub fn new<S: AsRef<str>>(tags: impl IntoIterator<Item = S>) -> Self {
-        let mut names: Vec<String> =
-            tags.into_iter().map(|t| t.as_ref().trim().to_lowercase()).filter(|t| !t.is_empty()).collect();
-        names.sort();
-        names.dedup();
+    pub fn new<S: AsRef<str>>(aisles: impl IntoIterator<Item = S>, others: impl IntoIterator<Item = S>) -> Self {
+        let norm = |v: Vec<String>| {
+            let mut v: Vec<String> = v.into_iter().map(|t| t.trim().to_lowercase()).filter(|t| !t.is_empty()).collect();
+            v.sort();
+            v.dedup();
+            v
+        };
+        let aisles = norm(aisles.into_iter().map(|t| t.as_ref().to_string()).collect());
+        let others = norm(others.into_iter().map(|t| t.as_ref().to_string()).collect());
         let mut map = std::collections::HashMap::new();
         for (name, r) in [("breakfast", "r1"), ("lunch", "r2"), ("dinner", "r3")] {
-            if names.iter().any(|n| n == name) {
+            if aisles.iter().chain(&others).any(|n| n == name) {
                 map.insert(name.to_string(), r);
             }
         }
-        let taken: Vec<&str> = map.values().copied().collect();
-        let mut free = ["r4", "r5", "r6", "r1", "r2", "r3"].into_iter().filter(|r| !taken.contains(r));
-        for n in names {
+        let order = ["r4", "r5", "r6", "r1", "r2", "r3"];
+        let mut aisle_colours = order.into_iter();
+        for n in &aisles {
+            if !map.contains_key(n) {
+                map.insert(n.clone(), aisle_colours.next().unwrap_or("r0"));
+            }
+        }
+        let used: Vec<&str> = map.values().copied().collect();
+        let mut free = order.into_iter().filter(|r| !used.contains(r));
+        for n in others {
             if !map.contains_key(&n) {
                 map.insert(n, free.next().unwrap_or("r0"));
             }
         }
         Palette(map)
+    }
+
+    /// Colours for a household's foods: ingredient tags are the aisles.
+    pub fn of(cat: &crate::core::catalog::Catalog) -> Self {
+        let (mut aisles, mut others) = (vec![], vec![]);
+        for f in cat.active() {
+            let into = if f.is_recipe() { &mut others } else { &mut aisles };
+            into.extend(f.tags.iter().cloned());
+        }
+        Palette::new(aisles, others)
     }
 
     pub fn get(&self, tag: &str) -> &'static str {
@@ -188,17 +211,20 @@ mod tests {
 
     #[test]
     fn colours_are_stable() {
-        let p = Palette::new(["Dairy", "dinner", "produce", "Breakfast"]);
-        assert_eq!(p.get(" dairy "), "r4");
-        assert_eq!(p.get("Produce"), "r5");
+        let p = Palette::new(["Dairy", "produce", "spices", "tins", "baking"], ["dinner", "batch", "Breakfast"]);
+        assert_eq!(p.get(" dairy "), "r5");
+        assert_eq!(p.get("baking"), "r4");
+        assert_eq!(p.get("spices"), "r1");
+        assert_eq!(p.get("tins"), "r2");
         assert_eq!(p.get("breakfast"), slot("07:30"));
         assert_eq!(p.get("dinner"), slot("18:30"));
+        assert_eq!(p.get("batch"), "r0");
         assert_eq!(p.get(""), "r0");
         assert_eq!(p.get("unknown"), "r0");
         assert_eq!(slot("07:30"), "r1");
         assert_eq!(slot("12:30"), "r2");
         assert_eq!(slot("18:30"), "r3");
         assert_eq!(slot("01:00"), "r3");
-        assert_eq!(Palette::new(["a", "b", "c", "d", "e", "f", "g"]).get("g"), "r0");
+        assert_eq!(Palette::new(["a", "b", "c", "d", "e", "f", "g"], []).get("g"), "r0");
     }
 }

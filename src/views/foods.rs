@@ -78,7 +78,7 @@ pub fn list(ctx: &Ctx, d: &ListPage) -> Markup {
                         @if *t == f.tag {
                             a class="chip on" aria-current="true" href=(page_link(&f.kind, "", 1)) title="Clear tag" { (t) " ×" }
                         } @else {
-                            a class="chip" href=(page_link(&f.kind, t, 1)) { span class=(format!("dot {}", d.palette.get(t))) {} (t) }
+                            a class="chip" href=(page_link(&f.kind, t, 1)) { @let c = d.palette.get(t); @if c != "r0" { span class=(format!("dot {c}")) {} } (t) }
                         }
                     }
                 }
