@@ -123,6 +123,12 @@ impl Palette {
     }
 }
 
+/// A tag as a label: first letter in capitals ("tins and dry" → "Tins and dry").
+pub fn label(tag: &str) -> String {
+    let mut c = tag.trim().chars();
+    c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
+}
+
 /// The range colour for a meal time: mornings yellow, middays green, evenings tomato.
 pub fn slot(time: &str) -> &'static str {
     match time.get(..2).and_then(|h| h.parse::<u32>().ok()) {

@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 use serde::Deserialize;
 
-use super::{back, button_form, empty, error_banner, icons, money, page_header, page_header_with, post_form, qty, short_date, Palette};
+use super::{back, button_form, empty, error_banner, icons, money, page_header, page_header_with, post_form, qty, short_date, label, Palette};
 use crate::core::grocery::{ItemView, ListView, needs_review};
 use crate::store::grocery::{Item, ListSummary, Meal};
 use crate::units;
@@ -73,7 +73,7 @@ pub fn index(ctx: &Ctx, lists: &[ListSummary], error: Option<&str>) -> Markup {
                     ul class="list" {
                         @for l in lists {
                             li {
-                                a class="list-item" href=(ctx.path(&format!("/grocery/{}", l.id))) {
+                                a class="list-item" href=(ctx.path(&format!("/grocery/{}?group=tag", l.id))) {
                                     div class="grow" {
                                         span class="title" { (l.name) }
                                         span class="meta" { (checked_text(l.checked as usize, l.total as usize)) }
@@ -141,6 +141,12 @@ fn item_row(ctx: &Ctx, i: &Item, by_tag: bool) -> Markup {
     }
 }
 
+/// The in-page anchor for an aisle, like "aisle-tins-and-dry".
+fn aisle_id(tag: &str) -> String {
+    let slug: String = tag.trim().to_lowercase().chars().map(|c| if c.is_alphanumeric() { c } else { '-' }).collect();
+    if slug.is_empty() { "aisle-no-tag".into() } else { format!("aisle-{slug}") }
+}
+
 /// Open items under their ingredient's tag, tags A to Z, untagged last.
 fn by_tag(v: &ListView) -> Vec<(&str, Vec<&Item>)> {
     let mut groups: Vec<(&str, Vec<&Item>)> = Vec::new();
@@ -168,8 +174,21 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, palette: &Palette, error: Op
             }
         }))
         (error_banner(error))
-        div class="grid-aside" {
-            div class="stack-lg" {
+        @let groups = if grouped { by_tag(v) } else { vec![] };
+        div class=(if grouped && total > 0 { "walk" } else { "grid-aside" }) {
+            @if grouped && total > 0 {
+                nav class="aisle-tabs" aria-label="Aisles" {
+                    @for (tag, items) in &groups {
+                        a class=(format!("aisle-tab {}", palette.get(tag))) href=(format!("#{}", aisle_id(tag))) {
+                            span { @if tag.is_empty() { "No tag" } @else { (label(tag)) } } span class="num" { (items.len()) }
+                        }
+                    }
+                    @if !v.done.is_empty() {
+                        a class="aisle-tab r0" href="#basket" { span { "In the basket" } span class="num" { (done) } }
+                    }
+                }
+            }
+            div class="stack-lg walk-main" {
                 @if owner {
                     (post_form(ctx, &format!("/grocery/{id}/items"), "gi-add", html! {
                         input type="text" name="name" placeholder="Add an item" aria-label="Item name" required;
@@ -195,14 +214,24 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, palette: &Palette, error: Op
                 }
                 @if !v.open.is_empty() {
                     @if grouped {
-                        div class="stack" {
-                            @for (tag, items) in by_tag(v) {
-                                section {
-                                    div class=(format!("band {}", palette.get(tag))) {
-                                        h2 { @if tag.is_empty() { "No tag" } @else { (tag) } }
-                                        span class="count num" { (items.len()) " left" }
+                        @for (n, (tag, items)) in groups.iter().enumerate() {
+                            section class="aisle" id=(aisle_id(tag)) {
+                                div class=(format!("aisle-head {}", palette.get(tag))) {
+                                    h2 { @if tag.is_empty() { "No tag" } @else { (label(tag)) } }
+                                    span class="count num" { (items.len()) " left" }
+                                }
+                                ul class="list walk-list" { @for i in items { (item_row(ctx, i, true)) } }
+                                @match groups.get(n + 1) {
+                                    Some((next, _)) => {
+                                        a class="aisle-next" href=(format!("#{}", aisle_id(next))) {
+                                            "Next: " @if next.is_empty() { "No tag" } @else { (label(next)) } (icons::chevron_right())
+                                        }
                                     }
-                                    ul class="list" { @for i in items { (item_row(ctx, i, true)) } }
+                                    None => {
+                                        @if !v.done.is_empty() {
+                                            a class="aisle-next" href="#basket" { "Next: In the basket" (icons::chevron_right()) }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -214,12 +243,12 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, palette: &Palette, error: Op
                     }
                 }
                 @if !v.done.is_empty() {
-                    section {
-                        div class="band r0" {
+                    section class="aisle" id="basket" {
+                        div class="aisle-head r0" {
                             h2 { "In the basket" }
                             span class="count num" { (done) }
                         }
-                        ul class="list" { @for i in &v.done { (item_row(ctx, i, grouped)) } }
+                        ul class=(if grouped { "list walk-list" } else { "list" }) { @for i in &v.done { (item_row(ctx, i, grouped)) } }
                     }
                 }
             }

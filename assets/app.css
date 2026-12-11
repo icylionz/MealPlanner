@@ -535,34 +535,8 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
   .plan-jump-form .plan-jump { width: 11em; }
 }
 @media (pointer: coarse) { .plan-jump-form .plan-jump { min-height: 40px; } }
-.day-group { margin-top: var(--s6); }
-.day-group:first-of-type { margin-top: 0; }
-.day-group h2 { font-size: var(--t-h3); margin: 0; }
-.day-group > .between { margin-bottom: var(--s2); min-height: 36px; }
-.day-group.is-today h2 { color: var(--brand-text); }
-.day-group.is-today .list { border: 2px solid var(--brand); box-shadow: var(--lift); }
 .plan-empty a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 700; }
 /* Week grid: seven grey shelves, today's lifted out in white. */
-.week { display: grid; gap: var(--s3); }
-.week-day { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r-lg); background: var(--shelf-deep); transition: transform var(--dur) var(--ease); }
-.week-day h3 { display: flex; justify-content: space-between; gap: 4px; margin: 0 2px 4px; font-size: var(--t-small); font-weight: 800; }
-.week-day h3 .num { color: var(--ink-2); font-weight: 700; }
-.week-day.is-today { background: var(--carton); outline: 2px solid var(--brand); box-shadow: var(--lift); }
-.week-day.is-today h3, .week-today { color: var(--brand-text); }
-.week-meal { display: grid; gap: 4px; justify-items: start; padding: 8px; border-radius: var(--r); background: var(--carton); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: var(--t-small); line-height: 1.25; transition: border-color var(--dur) var(--ease); }
-.week-meal:hover { border-color: var(--brand); }
-.week-meal b { font-weight: 750; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.week-day.is-today .week-meal { background: var(--carton); }
-.week-add { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin-top: auto; padding: 0 4px; font-size: var(--t-small); font-weight: 750; color: var(--brand-text); text-decoration: none; border-radius: var(--r-sm); }
-.week-add .icon { width: 16px; height: 16px; stroke-width: 2.4; }
-.week-add:hover { background: var(--brand-wash); }
-span.week-add { color: var(--ink-3); font-weight: 600; }
-@media (min-width: 900px) {
-  .week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s2); }
-  .week-day { min-height: 420px; }
-  .week-day.is-today { transform: translateY(-6px); }
-  .week-today { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
 .plan-narrow { max-width: 520px; }
 .plan-editor { max-width: 760px; }
 .plan-link { overflow-wrap: anywhere; }
@@ -643,25 +617,150 @@ body.bare::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 
 
 /* ---------- Finish fixes ---------- */
 /* Today's next meal, one size step up wherever it appears. */
-.meal.is-next { background: var(--brand-wash); }
-.meal.is-next .meal-title { font-size: 1.2rem; font-weight: 850; font-stretch: var(--wide); }
-.week-meal.is-next { border: 2px solid var(--brand); }
-.week-meal.is-next b { font-size: 1.05rem; font-weight: 850; font-stretch: var(--semi); }
-/* An empty day is one short row: date, "Nothing planned", add. */
-.day-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s3); min-height: 48px; padding: 0 var(--s4); border-radius: var(--r-lg); background: var(--shelf-deep); }
-.day-empty h2 { font-size: var(--t-small); margin: 0; min-width: 0; }
-.day-empty .muted { font-size: var(--t-small); }
-@media (max-width: 479px) { .day-empty .muted { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-.day-empty a { display: inline-flex; align-items: center; min-height: var(--tap); margin-left: auto; font-weight: 750; font-size: var(--t-small); }
-.day-group:has(.day-empty) { margin-top: var(--s2); }
-.day-group.is-today .day-empty { background: var(--carton); outline: 2px solid var(--brand); }
-@media (max-width: 899px) {
-  .week-day:not(:has(.week-meal)) { flex-direction: row; align-items: center; justify-content: space-between; min-height: 48px; padding: 2px 10px; }
-  .week-day:not(:has(.week-meal)) h3 { margin: 0; gap: var(--s3); }
-  .week-day:not(:has(.week-meal)) .week-add { margin: 0; }
-  .week { gap: var(--s2); }
-}
 /* Desktop grocery: how much is left leads the side panel. */
 .basket-card { display: none; }
 .basket-card .of { font-size: 1.1rem; font-weight: 750; color: var(--ink-2); }
 @media (min-width: 720px) { .basket-card { display: block; } .page-head:has(~ .grid-aside .basket-card) .progress { display: none; } }
+
+/* ---------- Plan layout ---------- */
+/* Day view: a seven-day strip, the chosen day by meal slot, then the rest of the week. */
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 6px; margin-bottom: var(--s5); background: var(--carton); border-radius: var(--r-lg); box-shadow: var(--raise); }
+.strip-day { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 64px; padding: 6px 0; border-radius: var(--r); color: var(--ink-2); font-size: var(--t-tiny); font-weight: 750; text-decoration: none; transition: background-color var(--dur) var(--ease); }
+.strip-day b { font-size: 1.2rem; font-weight: 850; font-stretch: var(--semi); color: var(--ink); line-height: 1.1; }
+.strip-day:hover { background: var(--carton-2); }
+.strip-day.is-today b, .strip-day.is-today .strip-dow { color: var(--brand-text); }
+.strip-day.on { background: var(--brand); color: var(--brand-ink); }
+.strip-day.on b, .strip-day.on .strip-dow { color: var(--brand-ink); }
+.strip-dots { display: flex; gap: 2px; min-height: 7px; }
+.strip-dots .dot { width: 7px; height: 7px; }
+.strip-day.on .strip-dots .dot { outline: 1.5px solid var(--brand-ink); }
+.day-focus > .between { margin-bottom: var(--s3); }
+.day-focus h2 { margin: 0; font-size: 1.5rem; font-weight: 850; font-stretch: var(--wide); }
+.day-focus.is-today h2 { color: var(--brand-text); }
+.slots { display: grid; gap: var(--s4); }
+@media (min-width: 720px) { .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.slot { display: grid; gap: var(--s2); align-content: start; min-width: 0; }
+.slot-name { display: flex; align-items: center; gap: var(--s2); margin: 0; font-size: var(--t-small); font-weight: 850; font-stretch: var(--semi); }
+.slot-name .dot { width: 12px; height: 12px; }
+.slot-meal { display: grid; justify-items: start; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--carton); color: var(--ink); text-decoration: none; box-shadow: var(--raise); transition: border-color var(--dur) var(--ease); }
+.slot-meal:hover { border-color: var(--brand); }
+.slot-title { font-size: 1.25rem; font-weight: 850; font-stretch: var(--semi); line-height: 1.15; overflow-wrap: anywhere; }
+.slot-sub { color: var(--ink-2); font-size: var(--t-small); }
+.slot-meal.is-next { border: 2px solid var(--brand); box-shadow: var(--lift); }
+.slot-meal.is-next .slot-title { font-size: 1.5rem; font-stretch: var(--wide); }
+.slot-meal.past .slot-title { color: var(--ink-2); font-weight: 650; }
+.slot-meal.past .tag { background: var(--carton-2); color: var(--ink-2); }
+.slot-add { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 56px; border: 2px dashed var(--line-2); border-radius: var(--r-lg); color: var(--brand-text); font-weight: 750; text-decoration: none; }
+.slot-add:hover { background: var(--brand-wash); border-color: var(--brand); }
+.slot-none { margin: 0; padding: 14px 16px; border-radius: var(--r-lg); background: var(--shelf-deep); color: var(--ink-2); font-size: var(--t-small); }
+.rest { margin-top: var(--s7); }
+.rest-day { display: flex; align-items: center; }
+.rest-link { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 10px var(--s4); min-height: 56px; color: inherit; text-decoration: none; }
+.rest-link:hover { background: var(--carton-2); }
+.rest-date { font-weight: 750; }
+.rest-day.is-today .rest-date { color: var(--brand-text); }
+.rest-meals { color: var(--ink-2); font-size: var(--t-small); overflow-wrap: anywhere; }
+.rest-meals .tag { min-height: 20px; padding: 0 5px; font-size: 0.72rem; }
+.rest-add { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-right: 6px; border-radius: var(--r); color: var(--brand-text); flex: none; }
+.rest-add:hover { background: var(--brand-wash); }
+
+/* Week view: on phones each day stacks its slots; on desktop a timetable of slots by days. */
+.week { display: grid; gap: var(--s2); }
+.week-labels { display: none; }
+.week-day { display: grid; gap: 4px; padding: 10px; border-radius: var(--r-lg); background: var(--shelf-deep); min-width: 0; }
+.week-day h3 { display: flex; justify-content: space-between; gap: 4px; margin: 0 2px 2px; font-size: var(--t-small); font-weight: 850; }
+.week-day h3 .num { color: var(--ink-2); font-weight: 700; }
+.week-day.is-today { background: var(--carton); outline: 2px solid var(--brand); box-shadow: var(--lift); }
+.week-day.is-today h3, .week-today { color: var(--brand-text); }
+.week-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; min-width: 0; }
+.week-slot-name { display: inline-flex; align-items: center; gap: 6px; width: 84px; flex: none; color: var(--ink-2); font-size: var(--t-tiny); font-weight: 800; }
+.week-meal { display: grid; gap: 2px; padding: 6px 8px; border-radius: var(--r); background: var(--carton); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: var(--t-small); line-height: 1.25; min-width: 0; transition: border-color var(--dur) var(--ease); }
+.week-day.is-today .week-meal { background: var(--carton-2); border-color: transparent; }
+.week-meal:hover { border-color: var(--brand); }
+.week-meal b { font-weight: 750; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.week-time { color: var(--ink-2); font-size: var(--t-tiny); font-weight: 700; }
+.week-meal.is-next { border: 2px solid var(--brand); background: var(--carton); }
+.week-meal.is-next b { font-size: 1rem; font-weight: 850; font-stretch: var(--semi); }
+.week-add { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r); color: var(--brand-text); }
+.week-add .icon { width: 18px; height: 18px; stroke-width: 2.4; }
+.week-add:hover { background: var(--brand-wash); }
+.week-none { color: var(--ink-3); font-size: var(--t-small); padding: 0 2px; }
+@media (max-width: 899px) {
+  /* An empty day folds to one row: the day, then an add button per slot. */
+  .week-day:not(:has(.week-meal)) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 4px 6px 4px 12px; }
+  .week-day:not(:has(.week-meal)) h3 { flex: 1; margin: 0; gap: var(--s3); justify-content: flex-start; }
+  .week-day:not(:has(.week-meal)) .week-slot { min-height: 0; gap: 0; }
+  .week-day:not(:has(.week-meal)) .week-slot-name { width: auto; font-size: 0; gap: 0; }
+  .week-day:not(:has(.week-meal)) .week-add { width: auto; height: var(--tap); padding: 0 8px; gap: 4px; grid-auto-flow: column; }
+  .week-day:not(:has(.week-meal)) .week-slot-name .dot { display: none; }
+  .week-day:not(:has(.week-meal)) .week-add::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--rc); }
+  .week-day:not(:has(.week-meal)) .week-slot:nth-of-type(1) .week-add { --rc: var(--r1); }
+  .week-day:not(:has(.week-meal)) .week-slot:nth-of-type(2) .week-add { --rc: var(--r2); }
+  .week-day:not(:has(.week-meal)) .week-slot:nth-of-type(3) .week-add { --rc: var(--r3); }
+}
+@media (min-width: 900px) {
+  .week { grid-template-columns: 92px repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(3, minmax(132px, auto)); gap: var(--s2); align-items: stretch; }
+  .week-labels, .week-day { grid-row: 1 / 5; display: grid; grid-template-rows: subgrid; }
+  .week-labels { gap: var(--s2); }
+  .week-label { display: flex; align-items: center; justify-content: center; border-radius: var(--r); background: var(--rc); color: var(--rc-ink); font-size: var(--t-small); font-weight: 850; font-stretch: var(--semi); }
+  .week-day { gap: var(--s2); padding: 8px; }
+  .week-day.is-today { transform: translateY(-6px); }
+  .week-today { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .week-slot { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line-2); }
+  .week-day.is-today .week-slot { border-top-color: var(--line); }
+  .week-slot-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .week-add { margin-top: auto; align-self: flex-start; width: 32px; height: 32px; }
+  .week-none { grid-row: 2; }
+}
+
+/* ---------- Grocery walk ---------- */
+/* Grouped list: aisle tabs (sticky), then one big section per aisle with a
+   link on to the next, so the shop is walked aisle by aisle. */
+.walk { display: grid; gap: var(--s5); align-items: start; }
+.walk > * { min-width: 0; }
+.aisle-tabs { position: sticky; top: 56px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 10px var(--gutter); background: var(--shelf); scrollbar-width: none; }
+.aisle-tabs::-webkit-scrollbar { display: none; }
+.aisle-tab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--rc); color: var(--rc-ink); font-weight: 800; font-stretch: var(--semi); font-size: var(--t-small); text-decoration: none; }
+.aisle-tab .num { font-size: var(--t-tiny); opacity: 0.85; }
+.aisle { scroll-margin-top: 120px; }
+.walk .gi-add { grid-template-columns: 1fr 1fr auto; }
+.walk .gi-add input[name="name"] { grid-column: 1 / -1; }
+.aisle-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: 0 2px var(--s2); }
+.aisle-head h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.75rem; font-weight: 850; font-stretch: var(--wide); line-height: 1.05; }
+.aisle-head h2::before { content: ""; width: 14px; height: 14px; border-radius: 3px; background: var(--rc); flex: none; }
+.aisle-head .count { color: var(--ink-2); font-weight: 750; font-size: var(--t-small); }
+.walk-list { border: 0; background: none; box-shadow: none; display: grid; gap: 6px; overflow: visible; }
+.walk-list > li { border: 0; background: var(--carton); border-radius: var(--r-lg); box-shadow: var(--raise); }
+.walk-list .gi { min-height: 64px; }
+.walk-list .gi .name { font-size: 1.15rem; }
+.walk-list .gi-qty { font-size: 1.05rem; }
+.aisle-next { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; margin-top: var(--s2); border-radius: var(--r-lg); background: var(--brand); color: var(--brand-ink); font-weight: 800; font-stretch: var(--semi); text-decoration: none; }
+.aisle-next:hover { background: var(--brand-hover); }
+@media (min-width: 900px) {
+  .walk { grid-template-columns: 180px minmax(0, 1fr) 280px; gap: var(--s5); }
+  .aisle-tabs { top: 24px; flex-direction: column; overflow: visible; margin: 0; padding: 0; background: none; }
+  .aisle-tab { justify-content: space-between; min-height: var(--tap); border-radius: var(--r); }
+  .aisle-next { justify-content: flex-end; background: none; color: var(--brand-text); min-height: 40px; }
+  .aisle-next:hover { background: var(--brand-wash); }
+  .walk .grocery-aside { position: sticky; top: 24px; }
+}
+
+/* ---------- Today layout ---------- */
+/* Coming days as a row of date tiles; lists and prep as figure cards. */
+.coming { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+@media (min-width: 560px) { .coming { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.coming-day { display: grid; gap: 2px; align-content: start; min-height: 92px; padding: 10px 12px; border-radius: var(--r-lg); background: var(--carton); border: 1px solid var(--line); color: var(--ink); text-decoration: none; box-shadow: var(--raise); transition: border-color var(--dur) var(--ease); }
+.coming-day:hover { border-color: var(--brand); }
+.coming-dow { font-size: var(--t-tiny); font-weight: 800; color: var(--ink-2); }
+.coming-day b { font-size: 1.6rem; font-weight: 900; font-stretch: var(--wide); line-height: 1; }
+.coming-n { margin-top: auto; font-size: var(--t-tiny); font-weight: 750; color: var(--brand-text); }
+.coming-day.free { background: var(--shelf-deep); border-color: transparent; box-shadow: none; }
+.coming-day.free .coming-n { color: var(--ink-2); font-weight: 600; }
+.figs { display: grid; gap: var(--s2); }
+.fig { display: grid; gap: 2px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--carton); border: 1px solid var(--line); color: var(--ink); text-decoration: none; box-shadow: var(--raise); transition: border-color var(--dur) var(--ease); }
+.fig:hover { border-color: var(--brand); }
+.fig-name { font-weight: 750; overflow-wrap: anywhere; }
+.fig-num { font-size: 2rem; font-weight: 900; font-stretch: var(--wide); line-height: 1.05; }
+.fig-unit { font-size: 1rem; font-weight: 750; color: var(--ink-2); }
+.fig .meta { color: var(--ink-2); font-size: var(--t-small); }
+.fig .progress { display: block; }

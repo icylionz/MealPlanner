@@ -71,8 +71,8 @@ fn cost_line(m: &Meal, cat: &Catalog) -> Option<String> {
     })
 }
 
-fn meal_row(ctx: &Ctx, m: &Meal, cat: &Catalog, past: bool, next: bool) -> Markup {
-    let class = if past { "meal past" } else if next { "meal is-next" } else { "meal" };
+fn meal_row(ctx: &Ctx, m: &Meal, cat: &Catalog, past: bool) -> Markup {
+    let class = if past { "meal past" } else { "meal" };
     html! {
         li {
             a class=(class) href=(ctx.path(&format!("/meals/{}", m.id))) {
@@ -133,20 +133,17 @@ pub fn today(
                 p class="muted today-done" { "That's everything for today." }
             }
             ul class="list" aria-label="Today's meals" {
-                @for (m, w) in meals { (meal_row(ctx, m, cat, *w == When::Past, false)) }
+                @for (m, w) in meals { (meal_row(ctx, m, cat, *w == When::Past)) }
             }
         }
         section class="section" {
             h2 { "Coming up" }
-            ul class="list" {
+            div class="coming" {
                 @for (d, n) in coming {
-                    li {
-                        a class="list-item" href=(ctx.path(&format!("/plan?view=day&date={}", iso(*d)))) {
-                            span class="grow title" { (long_date(*d, day)) }
-                            span class=(if *n == 0 { "end faint" } else { "end" }) {
-                                @match n { 0 => "Nothing planned", 1 => "1 meal", n => { (n) " meals" } }
-                            }
-                        }
+                    a class=(if *n == 0 { "coming-day free" } else { "coming-day" }) href=(ctx.path(&format!("/plan?view=day&date={}", iso(*d)))) aria-label=(long_date(*d, day)) {
+                        span class="coming-dow" { (d.format("%a")) }
+                        b class="num" { (d.format("%-d")) }
+                        span class="coming-n" { @match n { 0 => "Nothing planned", 1 => "1 meal", n => { (n) " meals" } } }
                     }
                 }
             }
@@ -158,18 +155,14 @@ pub fn today(
                 @if lists.is_empty() {
                     p class="plan-empty muted small" { "No open lists. " a href=(ctx.path("/grocery")) { "Open grocery" } }
                 } @else {
-                    ul class="list" {
+                    div class="figs" {
                         @for l in lists {
-                            li {
-                                a class="list-item" href=(ctx.path(&format!("/grocery/{}", l.id))) {
-                                    span class="grow" {
-                                        span class="title" { (l.name) }
-                                        span class="meta num" { (l.checked) " of " (l.total) " checked" }
-                                        @let pct = if l.total > 0 { l.checked * 100 / l.total } else { 0 };
-                                        span class="progress" role="presentation" { span style=(format!("width:{pct}%")) {} }
-                                    }
-                                    (icons::chevron_right())
-                                }
+                            @let pct = if l.total > 0 { l.checked * 100 / l.total } else { 0 };
+                            a class="fig" href=(ctx.path(&format!("/grocery/{}?group=tag", l.id))) {
+                                span class="fig-name" { (l.name) }
+                                span class="fig-num num" { (l.total - l.checked) span class="fig-unit" { " left" } }
+                                span class="meta num" { (l.checked) " of " (l.total) " checked" }
+                                span class="progress" role="presentation" { span style=(format!("width:{pct}%")) {} }
                             }
                         }
                     }
@@ -180,16 +173,12 @@ pub fn today(
                 @if preps.is_empty() {
                     p class="plan-empty muted small" { "Nothing to prep. " a href=(ctx.path("/prep")) { "Open prep" } }
                 } @else {
-                    ul class="list" {
+                    div class="figs" {
                         @for p in preps {
-                            li {
-                                a class="list-item" href=(ctx.path(&format!("/prep/{}", p.id))) {
-                                    span class="grow" {
-                                        span class="title" { (p.name) }
-                                        span class="meta" { (long_date(p.session_date, day)) " · " (p.food_count) @if p.food_count == 1 { " food" } @else { " foods" } }
-                                    }
-                                    (icons::chevron_right())
-                                }
+                            a class="fig" href=(ctx.path(&format!("/prep/{}", p.id))) {
+                                span class="fig-name" { (p.name) }
+                                span class="fig-num num" { (p.food_count) span class="fig-unit" { @if p.food_count == 1 { " food" } @else { " foods" } } }
+                                span class="meta" { (long_date(p.session_date, day)) }
                             }
                         }
                     }
@@ -211,6 +200,62 @@ pub struct PlanPage<'a> {
     pub cat: &'a Catalog,
 }
 
+/// Meal slots by time of day: colour, name and the time a new meal starts at.
+const SLOTS: [(&str, &str, &str); 3] = [("r1", "Breakfast", "07:30"), ("r2", "Lunch", "12:30"), ("r3", "Dinner", "18:30")];
+
+fn new_meal_at(ctx: &Ctx, d: NaiveDate, time: &str) -> String {
+    ctx.path(&format!("/meals/new?date={}&time={time}", iso(d)))
+}
+
+/// Seven day buttons with a coloured mark per planned meal.
+fn week_strip(ctx: &Ctx, days: &[(NaiveDate, Vec<&Meal>)], today: NaiveDate, selected: Option<NaiveDate>, view: &str) -> Markup {
+    html! {
+        nav class="strip" aria-label="Days" {
+            @for (d, meals) in days {
+                @let mut class = String::from("strip-day");
+                @if *d == today { @let _ = class.push_str(" is-today"); }
+                @if selected == Some(*d) { @let _ = class.push_str(" on"); }
+                a class=(class) href=(ctx.path(&format!("/plan?view={view}&date={}", iso(*d))))
+                    aria-current=[(selected == Some(*d)).then_some("date")] aria-label=(format!("{}, {}", long_date(*d, today), match meals.len() { 0 => "nothing planned".to_string(), 1 => "1 meal".to_string(), n => format!("{n} meals") })) {
+                    span class="strip-dow" { (d.format("%a")) }
+                    b class="num" { (d.format("%-d")) }
+                    span class="strip-dots" { @for m in meals.iter().take(4) { i class=(format!("dot {}", slot(&m.time))) {} } }
+                }
+            }
+        }
+    }
+}
+
+/// One day laid out by meal slot, each slot with its meals or a way to add one.
+fn day_slots(ctx: &Ctx, d: NaiveDate, today: NaiveDate, meals: &[&Meal], cat: &Catalog, next: Option<Uuid>) -> Markup {
+    html! {
+        div class="slots" {
+            @for (colour, name, at) in SLOTS {
+                @let here: Vec<&&Meal> = meals.iter().filter(|m| slot(&m.time) == colour).collect();
+                section class="slot" {
+                    h3 class="slot-name" { span class=(format!("dot {colour}")) {} (name) }
+                    @for m in &here {
+                        @let pos = |id: Option<Uuid>| meals.iter().position(|x| Some(x.id) == id);
+                        @let past = d < today || (d == today && next.is_none_or(|_| pos(next) > pos(Some(m.id))));
+                        a class=(if next == Some(m.id) { "slot-meal is-next" } else if past { "slot-meal past" } else { "slot-meal" }) href=(ctx.path(&format!("/meals/{}", m.id))) {
+                            span class=(format!("tag {colour}")) { (clock(&m.time)) }
+                            span class="slot-title" { (m.name(cat)) }
+                            span class="slot-sub" { @if next == Some(m.id) { "Up next · " } (meta(m, cat)) }
+                        }
+                    }
+                    @if here.is_empty() {
+                        @if ctx.owner() {
+                            a class="slot-add" href=(new_meal_at(ctx, d, at)) { (icons::plus()) "Add " (name.to_lowercase()) span class="sr-only" { " on " (long_date(d, today)) } }
+                        } @else {
+                            p class="slot-none" { "Nothing planned" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 pub fn plan(ctx: &Ctx, p: &PlanPage) -> Markup {
     let view = if p.week { "week" } else { "day" };
     let link = |view: &str, d: NaiveDate| ctx.path(&format!("/plan?view={view}&date={}", iso(d)));
@@ -221,6 +266,7 @@ pub fn plan(ctx: &Ctx, p: &PlanPage) -> Markup {
         .map(|d| (d, p.meals.iter().filter(|m| m.date == d).collect()))
         .collect();
     let end = p.start + TimeDelta::days(6);
+    let chosen: Vec<&Meal> = days.iter().find(|(d, _)| *d == p.selected).map(|(_, m)| m.clone()).unwrap_or_default();
     html! {
         (page_header("Plan", Some(&format!("{} to {}", short_date(p.start), short_date(end))), html! {
             @if ctx.owner() {
@@ -246,43 +292,55 @@ pub fn plan(ctx: &Ctx, p: &PlanPage) -> Markup {
         @if p.week {
             h2 class="sr-only" { "Week of " (long_date(p.start, p.today)) }
             div class="week" {
+                div class="week-labels" aria-hidden="true" {
+                    span {}
+                    @for (colour, name, _) in SLOTS { span class=(format!("week-label {colour}")) { (name) } }
+                }
                 @for (d, meals) in &days {
                     section class=(if *d == p.today { "week-day is-today" } else { "week-day" }) aria-label=(long_date(*d, p.today)) {
                         h3 { span { (d.format("%a")) @if *d == p.today { span class="week-today" { " · Today" } } } span class="num" { (d.format("%-d %b")) } }
-                        @for m in meals {
-                            a class=(if p.next == Some(m.id) { "week-meal is-next" } else { "week-meal" }) href=(ctx.path(&format!("/meals/{}", m.id))) title=(m.name(p.cat)) {
-                                span class=(format!("tag {}", slot(&m.time))) { (clock(&m.time)) }
-                                b { (m.name(p.cat)) }
+                        @for (colour, name, at) in SLOTS {
+                            div class="week-slot" {
+                                span class="week-slot-name" { span class=(format!("dot {colour}")) {} (name) }
+                                @for m in meals.iter().filter(|m| slot(&m.time) == colour) {
+                                    a class=(if p.next == Some(m.id) { "week-meal is-next" } else { "week-meal" }) href=(ctx.path(&format!("/meals/{}", m.id))) title=(m.name(p.cat)) {
+                                        span class="num week-time" { (clock(&m.time)) }
+                                        b { (m.name(p.cat)) }
+                                    }
+                                }
+                                @if ctx.owner() {
+                                    a class="week-add" href=(new_meal_at(ctx, *d, at)) { (icons::plus()) span class="sr-only" { "Add " (name.to_lowercase()) " on " (long_date(*d, p.today)) } }
+                                }
                             }
                         }
-                        @if ctx.owner() {
-                            a class="week-add" href=(new_meal(ctx, *d)) { (icons::plus()) "Add" span class="sr-only" { " a meal on " (long_date(*d, p.today)) } }
-                        } @else if meals.is_empty() {
-                            span class="week-add" { "Nothing planned" }
-                        }
+                        @if !ctx.owner() && meals.is_empty() { span class="week-none" { "Nothing planned" } }
                     }
                 }
             }
         } @else {
-            @for (d, meals) in &days {
-                section class=(if *d == p.today { "day-group is-today" } else { "day-group" }) id=(format!("d{}", iso(*d))) {
-                    @if meals.is_empty() {
-                        div class="day-empty" {
-                            h2 { (long_date(*d, p.today)) }
-                            span class="muted" { "Nothing planned." }
-                            @if ctx.owner() {
-                                a href=(new_meal(ctx, *d)) { "Add a meal" span class="sr-only" { " on " (long_date(*d, p.today)) } }
+            (week_strip(ctx, &days, p.today, Some(p.selected), "day"))
+            section class=(if p.selected == p.today { "day-focus is-today" } else { "day-focus" }) id=(format!("d{}", iso(p.selected))) {
+                div class="between" {
+                    h2 { (long_date(p.selected, p.today)) }
+                    span class="muted small num" { @match chosen.len() { 0 => "Nothing planned", 1 => "1 meal", n => { (n) " meals" } } }
+                }
+                (day_slots(ctx, p.selected, p.today, &chosen, p.cat, p.next))
+            }
+            section class="rest" {
+                h2 { "Rest of the week" }
+                ul class="list" {
+                    @for (d, meals) in days.iter().filter(|(d, _)| *d != p.selected) {
+                        li class=(if *d == p.today { "rest-day is-today" } else { "rest-day" }) id=(format!("d{}", iso(*d))) {
+                            a class="rest-link" href=(link("day", *d)) {
+                                span class="rest-date" { (long_date(*d, p.today)) }
+                                span class="rest-meals" {
+                                    @if meals.is_empty() { span class="muted" { "Nothing planned." } }
+                                    @for m in meals { span class=(format!("tag {}", slot(&m.time))) { (clock(&m.time)) } " " (m.name(p.cat)) " " }
+                                }
                             }
-                        }
-                    } @else {
-                        div class="between" {
-                            h2 { (long_date(*d, p.today)) }
                             @if ctx.owner() {
-                                a class="btn btn-sm btn-ghost" href=(new_meal(ctx, *d)) { (icons::plus()) "Add" span class="sr-only" { " a meal on " (long_date(*d, p.today)) } }
+                                a class="rest-add" href=(new_meal(ctx, *d)) aria-label=(format!("Add a meal on {}", long_date(*d, p.today))) { (icons::plus()) }
                             }
-                        }
-                        ul class="list" {
-                            @for m in meals { (meal_row(ctx, m, p.cat, false, p.next == Some(m.id))) }
                         }
                     }
                 }
