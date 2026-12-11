@@ -245,7 +245,7 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .link { background: none; border: 0; padding: 0; color: var(--brand-text); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .link-danger { color: var(--danger); }
 @media (pointer: coarse) { .btn-sm { min-height: 40px; } }
-@media (hover: none) { .btn:hover { background: var(--carton); } .btn-primary:hover { background: var(--brand); } .btn-flash:hover { background: var(--flash); } .btn-ghost:hover, .btn-danger:hover { background: transparent; } }
+@media (hover: none) { a.list-item:hover, .meal:hover, .gi-more:hover { background: none; } .btn:hover { background: var(--carton); } .btn-primary:hover { background: var(--brand); } .btn-flash:hover { background: var(--flash); } .btn-ghost:hover, .btn-danger:hover { background: transparent; } }
 
 /* ---------- Forms ---------- */
 .field { display: grid; gap: 6px; align-content: start; }
@@ -490,6 +490,8 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 
 .gi-price input { width: 80px; min-height: 36px; padding: 4px 8px; text-align: right; font-size: var(--t-small); font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (max-width: 419px) { .gi { column-gap: 8px; } .gi-price input { width: 68px; } }
+/* Inputs under 16px make iOS zoom the page on focus. */
+@media (pointer: coarse) { .gi-price input { font-size: 1rem; } }
 .gi-price input:placeholder-shown { border-style: dashed; border-color: var(--line-2); font-weight: 500; }
 .gi-more { display: grid; place-items: center; width: 32px; height: var(--tap); color: var(--ink-3); border-radius: var(--r-sm); }
 .gi-more:hover { color: var(--brand-text); background: var(--carton-2); }
