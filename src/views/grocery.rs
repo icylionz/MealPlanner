@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 use serde::Deserialize;
 
-use super::{button_form, empty, error_banner, icons, money, page_header, post_form, qty, short_date};
+use super::{back, button_form, empty, error_banner, icons, money, page_header, page_header_with, post_form, qty, range, short_date};
 use crate::core::grocery::{ItemView, ListView, needs_review};
 use crate::store::grocery::{Item, ListSummary, Meal};
 use crate::units;
@@ -20,10 +20,6 @@ pub struct GenerateForm {
     pub food: String,
     pub servings: String,
     pub list: String,
-}
-
-fn back(ctx: &Ctx, href: &str, label: &str) -> Markup {
-    html! { p class="small grocery-back" { a href=(ctx.path(href)) { (icons::chevron_left()) (label) } } }
 }
 
 fn progress(done: usize, total: usize) -> Markup {
@@ -108,28 +104,29 @@ pub fn index(ctx: &Ctx, lists: &[ListSummary], error: Option<&str>) -> Markup {
 
 fn item_row(ctx: &Ctx, i: &Item, by_tag: bool) -> Markup {
     let label = if i.checked { format!("Uncheck {}", i.name) } else { format!("Check off {}", i.name) };
-    let amount = amount_text(i);
+    let amount = if i.amount > 0.0 { qty(i.amount, &i.unit) } else { String::new() };
     let owner = ctx.owner();
     html! {
-        li id=(format!("item-{}", i.id)) class=(if i.checked { "grocery-item done" } else { "grocery-item" }) {
-            (post_form(ctx, &format!("/grocery/items/{}/toggle", i.id), "toggle", html! {
+        li id=(format!("item-{}", i.id)) class=(if i.checked { "gi done" } else { "gi" }) {
+            (post_form(ctx, &format!("/grocery/items/{}/toggle", i.id), "gi-toggle", html! {
                 @if !i.checked { input type="hidden" name="checked" value="1"; }
                 @if by_tag { input type="hidden" name="group" value="tag"; }
-                button type="submit" aria-label=(label) title=(label) { (icons::check()) }
+                button type="submit" aria-label=(label) title=(label) aria-pressed=(if i.checked { "true" } else { "false" }) { (icons::check()) }
             }))
-            div class="grow" {
+            div class="gi-name" {
                 span class="name" { (i.name) }
                 @if needs_review(i) { " " span class="chip chip-warm" { "Check amount" } }
-                @if !amount.is_empty() || (i.cost.is_some() && !owner) {
-                    div class="meta muted small" {
-                        (amount)
-                        @if !owner { @if let Some(c) = i.cost { @if !amount.is_empty() { " · " } span class="num" { (money(c)) } } }
+                @if !i.variant_text.is_empty() || (i.cost.is_some() && !owner) {
+                    span class="meta" {
+                        (i.variant_text)
+                        @if !owner { @if let Some(c) = i.cost { @if !i.variant_text.is_empty() { " · " } span class="num" { (money(c)) } } }
                     }
                 }
-                @if !i.note.is_empty() && !needs_review(i) { div class="faint small" { (i.note) } }
+                @if !i.note.is_empty() && !needs_review(i) { span class="meta faint" { (i.note) } }
             }
+            @if !amount.is_empty() { span class="gi-qty num" { (amount) } }
             @if owner {
-                (post_form(ctx, &format!("/grocery/items/{}/cost", i.id), "grocery-price", html! {
+                (post_form(ctx, &format!("/grocery/items/{}/cost", i.id), "gi-price", html! {
                     input type="hidden" name="list" value=(i.list_id);
                     @if by_tag { input type="hidden" name="group" value="tag"; }
                     input type="text" inputmode="decimal" name="cost" placeholder="Price"
@@ -137,8 +134,8 @@ fn item_row(ctx: &Ctx, i: &Item, by_tag: bool) -> Markup {
                     button class="sr-only" type="submit" { "Save price" }
                 }))
             }
-            a class="more" href=(ctx.path(&format!("/grocery/items/{}", i.id))) aria-label=(format!("Details for {}", i.name)) {
-                "Details"
+            a class="gi-more" href=(ctx.path(&format!("/grocery/items/{}", i.id))) aria-label=(format!("Details for {}", i.name)) title="Details" {
+                (icons::chevron_right()) span class="sr-only" { "Details" }
             }
         }
     }
@@ -165,17 +162,16 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
     let id = v.list.id;
     html! {
         (back(ctx, "/grocery", "Grocery"))
-        (page_header(&v.list.name, Some(&checked_text(done, total)), html! {
+        (page_header_with(&v.list.name, Some(&checked_text(done, total)), progress(done, total), html! {
             @if owner {
                 a class="btn btn-primary" href=(ctx.path(&format!("/grocery/generate?list={id}"))) { (icons::plus()) "Add ingredients" }
             }
         }))
-        (progress(done, total))
         (error_banner(error))
-        div class="grid-aside grocery-body" {
+        div class="grid-aside" {
             div class="stack-lg" {
                 @if owner {
-                    (post_form(ctx, &format!("/grocery/{id}/items"), "grocery-add", html! {
+                    (post_form(ctx, &format!("/grocery/{id}/items"), "gi-add", html! {
                         input type="text" name="name" placeholder="Add an item" aria-label="Item name" required;
                         input type="text" name="amount" inputmode="decimal" placeholder="Amount" aria-label="Amount";
                         input type="text" name="unit" placeholder="Unit" aria-label="Unit";
@@ -199,10 +195,15 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
                 }
                 @if !v.open.is_empty() {
                     @if grouped {
-                        @for (tag, items) in by_tag(v) {
-                            section {
-                                h2 { @if tag.is_empty() { "No tag" } @else { (tag) } }
-                                ul class="list" { @for i in items { (item_row(ctx, i, true)) } }
+                        div class="stack" {
+                            @for (tag, items) in by_tag(v) {
+                                section {
+                                    div class=(format!("band {}", range(tag))) {
+                                        h2 { @if tag.is_empty() { "No tag" } @else { (tag) } }
+                                        span class="count num" { (items.len()) " left" }
+                                    }
+                                    ul class="list" { @for i in items { (item_row(ctx, i, true)) } }
+                                }
                             }
                         }
                     } @else {
@@ -214,15 +215,18 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
                 }
                 @if !v.done.is_empty() {
                     section {
-                        h2 { "In the basket" }
+                        div class="band r0" {
+                            h2 { "In the basket" }
+                            span class="count num" { (done) }
+                        }
                         ul class="list" { @for i in &v.done { (item_row(ctx, i, grouped)) } }
                     }
                 }
             }
-            aside class="stack-lg" {
+            aside class="stack-lg grocery-aside" {
                 @if cost > 0.0 {
                     section class="card" {
-                        p class="eyebrow" { "Spent so far" }
+                        h2 { "Spent so far" }
                         p class="grocery-total num" { (money(cost)) }
                     }
                 }
@@ -233,8 +237,8 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
                             input type="text" name="name" value=(v.list.name) aria-label="List name" required;
                             button class="btn" type="submit" { "Save" }
                         }))
-                        (button_form(ctx, &format!("/grocery/{id}/delete"), "Delete list", "btn btn-danger btn-sm",
-                            Some("Delete this list? Everyone in the household loses it.")))
+                        div { (button_form(ctx, &format!("/grocery/{id}/delete"), "Delete list", "btn btn-danger btn-sm",
+                            Some("Delete this list? Everyone in the household loses it."))) }
                     }
                 }
             }

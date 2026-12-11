@@ -44,11 +44,17 @@ pub fn button_form(ctx: &Ctx, action: &str, label: &str, class: &str, confirm: O
 
 /// Page title row with optional actions on the right.
 pub fn page_header(title: &str, subtitle: Option<&str>, actions: Markup) -> Markup {
+    page_header_with(title, subtitle, html! {}, actions)
+}
+
+/// A page title row with extra content (like a progress bar) under the subtitle.
+pub fn page_header_with(title: &str, subtitle: Option<&str>, below: Markup, actions: Markup) -> Markup {
     html! {
         header class="page-head" {
-            div {
+            div class="page-title" {
                 h1 { (title) }
                 @if let Some(s) = subtitle { p class="muted" { (s) } }
+                (below)
             }
             div class="page-actions" { (actions) }
         }

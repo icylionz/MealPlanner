@@ -322,6 +322,7 @@ a.chip:hover { border-color: var(--ink-2); }
 /* An aisle band heads a group of items, like a range colour on a pack. */
 .band { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: 8px var(--s4); border-radius: var(--r-lg) var(--r-lg) 0 0; }
 .band h2, .band h3 { margin: 0; font-size: 1rem; font-weight: 850; font-stretch: var(--wide); }
+.band h2::first-letter, .band h3::first-letter { text-transform: uppercase; }
 .band .count { font-size: var(--t-tiny); font-weight: 750; }
 .band + .list { border-top: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); }
 
@@ -422,7 +423,8 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 
 @media (min-width: 900px) {
   body.with-nav { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
-  body.with-nav::before { content: ""; position: fixed; inset: 0 auto 0 0; width: 248px; background: var(--shell); z-index: -1; }
+  /* Paint the rail colour down the whole page, however long the main column runs. */
+  body.with-nav { background: linear-gradient(90deg, var(--shell) 248px, var(--shelf) 248px); }
   .topbar, .tabbar { display: none; }
   .sidebar {
     display: flex; flex-direction: column; gap: var(--s2);
@@ -474,17 +476,6 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 .week-add { margin-top: auto; font-size: 0.82rem; color: var(--ink-3); text-decoration: none; }
 .week-add:hover { color: var(--accent); }
 
-/* ---------- Grocery ---------- */
-.grocery-item { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 16px; min-height: 56px; }
-.grocery-item form.toggle { display: flex; }
-.grocery-item .toggle button { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: transparent; padding: 0; }
-.grocery-item.done .toggle button { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.grocery-item .grow { flex: 1; min-width: 0; }
-.grocery-item .name { font-weight: 600; }
-.grocery-item.done .name { text-decoration: line-through; color: var(--ink-3); }
-.grocery-item a.more { color: var(--ink-3); text-decoration: none; font-size: 0.85rem; padding: 8px; }
-.progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 8px 0 0; }
-.progress > span { display: block; height: 100%; background: var(--accent); }
 
 /* ---------- Food detail ---------- */
 .steps { padding-left: 1.4em; margin: 0; display: grid; gap: 10px; }
@@ -520,14 +511,6 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
   .prep-print .prep-food { break-inside: avoid; }
 }
 /* ---------- Grocery ---------- */
-.grocery-back { margin: 0 0 4px; }
-.grocery-back a { display: inline-flex; align-items: center; gap: 2px; text-decoration: none; }
-.grocery-body { margin-top: 20px; }
-.grocery-add { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
-.grocery-add input[name="name"] { grid-column: 1 / -1; }
-@media (min-width: 560px) { .grocery-add { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) auto; } .grocery-add input[name="name"] { grid-column: auto; } }
-.grocery-item .meta { display: block; }
-.grocery-total { font-family: var(--font-display); font-size: 1.6rem; margin: 0; }
 .grocery-mode { margin: 0 0 8px 30px; }
 /* ---------- Plan ---------- */
 .meal-title, .meal-sub { display: block; }
@@ -570,9 +553,6 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .token-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
 .token-cmd { display: block; margin-top: 4px; font-size: .8rem; overflow-wrap: anywhere; }
 
-/* ---------- Grocery prices ---------- */
-.grocery-price input { width: 5.5em; min-height: 34px; padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
-.grocery-body .seg { justify-self: start; align-self: flex-start; }
 
 /* ---------- Style guide ---------- */
 .sg { display: grid; gap: var(--s7); }
@@ -581,3 +561,34 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--s2); }
 .sg-swatch { display: grid; gap: 2px; padding: var(--s3); min-height: 76px; border-radius: var(--r); border: 1px solid var(--line); align-content: end; }
 .sg-qty { font-weight: 800; font-stretch: var(--semi); }
+
+/* ---------- Grocery ---------- */
+.page-title { min-width: 0; flex: 1 1 260px; }
+.page-head .progress { max-width: 420px; }
+@media (max-width: 899px) {
+  .page-head .progress { background: rgb(255 255 255 / 0.25); max-width: none; }
+  .page-head .progress > span { background: var(--flash); }
+}
+.gi-add { display: grid; gap: var(--s2); grid-template-columns: 1fr 1fr auto; }
+.gi-add input[name="name"] { grid-column: 1 / -1; }
+@media (min-width: 560px) { .gi-add { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) auto; } .gi-add input[name="name"] { grid-column: auto; } }
+.gi { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 4px 6px 6px; }
+.gi-toggle { display: flex; flex: none; }
+.gi-toggle button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; color: transparent; touch-action: manipulation; }
+.gi-toggle .icon { width: 28px; height: 28px; padding: 3px; border: 2px solid var(--ink); border-radius: 6px; background: var(--carton); stroke-width: 3.2; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.gi-toggle button:hover .icon { background: var(--brand-wash); }
+.gi.done .gi-toggle button { color: var(--carton); }
+.gi.done .gi-toggle .icon { background: var(--ink); }
+.gi-name { flex: 1; min-width: 0; }
+.gi .name { font-weight: 650; font-size: 1.05rem; overflow-wrap: anywhere; }
+.gi .meta { display: block; color: var(--ink-2); font-size: var(--t-small); }
+.gi-qty { flex: none; max-width: 30%; text-align: right; font-weight: 800; font-stretch: var(--semi); font-size: 0.95rem; overflow-wrap: anywhere; }
+.gi.done .name { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--ink-3); }
+.gi.done .gi-qty { color: var(--ink-3); }
+.gi-price { flex: none; }
+.gi-price input { width: 74px; min-height: 36px; padding: 4px 8px; text-align: right; font-size: var(--t-small); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gi-price input:placeholder-shown { border-style: dashed; border-color: var(--line-2); font-weight: 500; }
+.gi-more { display: grid; place-items: center; width: 32px; height: var(--tap); flex: none; color: var(--ink-3); border-radius: var(--r-sm); }
+.gi-more:hover { color: var(--brand-text); background: var(--carton-2); }
+.grocery-total { font-size: 2.25rem; font-weight: 900; font-stretch: var(--wide); line-height: 1; margin: 0; }
+.grocery-aside .card > h2 { margin-bottom: var(--s2); }
