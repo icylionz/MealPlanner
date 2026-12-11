@@ -2,7 +2,7 @@
 
 use maud::{Markup, html};
 
-use super::{amount, button_form, empty, error_banner, icons, long_date, page_header, post_form, qty};
+use super::{amount, back, button_form, empty, error_banner, icons, long_date, page_header, post_form, qty};
 use crate::core::catalog::{Agg, Line};
 use crate::core::prep::{SessionSummary, View};
 use crate::web::Ctx;
@@ -80,7 +80,7 @@ fn totals(aggs: &[Agg]) -> Markup {
         ul class="ingredients" {
             @for a in aggs {
                 li {
-                    span class="q" { (qty(a.amount, &a.unit)) }
+                    span class="q num" { (qty(a.amount, &a.unit)) }
                     div {
                         (a.name) (variant(&a.variant))
                         @if !a.review.is_empty() { div class="prep-review" { (a.review) } }
@@ -96,7 +96,7 @@ fn lines(lines: &[Line]) -> Markup {
         ul class="ingredients" {
             @for l in lines {
                 li {
-                    span class="q" { (qty(l.amount, &l.unit)) }
+                    span class="q num" { (qty(l.amount, &l.unit)) }
                     span {
                         (l.name) (variant(&l.variant))
                         @if l.is_recipe { " " span class="chip" { "Recipe" } }
@@ -112,7 +112,7 @@ pub fn detail(ctx: &Ctx, v: &View, error: Option<&str>) -> Markup {
     let base = format!("/prep/{}", s.id);
     let owner = ctx.owner();
     html! {
-        p class="no-print" { a class="link small" href=(ctx.path("/prep")) { "All prep sessions" } }
+        (back(ctx, "/prep", "All prep sessions"))
         (page_header(&s.name, Some(&long_date(s.session_date, ctx.today())), html! {
             a class="btn" href=(ctx.path(&format!("{base}/print"))) { (icons::print()) "Print view" }
         }))
@@ -133,7 +133,7 @@ pub fn detail(ctx: &Ctx, v: &View, error: Option<&str>) -> Markup {
                             }
                         }
                         @if owner {
-                            (post_form(ctx, &format!("{base}/foods"), "cluster", html! {
+                            (post_form(ctx, &format!("{base}/foods"), "cluster prep-servings", html! {
                                 input type="hidden" name="food_id" value=(pf.food.id);
                                 label class="sr-only" for=(format!("servings-{}", pf.food.id)) { "Servings" }
                                 input id=(format!("servings-{}", pf.food.id)) type="text" inputmode="decimal" name="servings"
