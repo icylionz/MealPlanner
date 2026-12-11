@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 use uuid::Uuid;
 
-use super::{button_form, empty, error_banner, icons, money, page_header, post_form, qty};
+use super::{back, button_form, empty, error_banner, icons, money, page_header, post_form, qty, range};
 use crate::core::catalog::{Catalog, Cost, Estimate, Filter, Food, Line};
 use crate::units;
 use crate::web::Ctx;
@@ -77,7 +77,7 @@ pub fn list(ctx: &Ctx, d: &ListPage) -> Markup {
                         @if *t == f.tag {
                             a class="chip on" aria-current="true" href=(page_link(&f.kind, "", 1)) title="Clear tag" { (t) " ×" }
                         } @else {
-                            a class="chip" href=(page_link(&f.kind, t, 1)) { (t) }
+                            a class="chip" href=(page_link(&f.kind, t, 1)) { span class=(format!("dot {}", range(t))) {} (t) }
                         }
                     }
                 }
@@ -101,7 +101,7 @@ pub fn list(ctx: &Ctx, d: &ListPage) -> Markup {
                                 span class="title" { (food.name) }
                                 span class="meta" { (meta(food)) }
                             }
-                            @for t in food.tags.iter().take(2) { span class="chip" { (t) } }
+                            span class="food-tags" { @for t in food.tags.iter().take(2) { span class=(format!("tag {}", range(t))) { (t) } } }
                             (icons::chevron_right())
                         }
                     }
@@ -146,7 +146,7 @@ pub fn detail(ctx: &Ctx, d: &Detail) -> Markup {
         }
     };
     html! {
-        p class="eyebrow" { a href=(ctx.path("/foods")) { "Foods" } }
+        (back(ctx, "/foods", "Foods"))
         (page_header(&f.name, Some(if f.is_recipe() { "Recipe" } else { "Ingredient" }), actions))
         @if f.deleted {
             div class="banner banner-warn" role="status" {
@@ -160,7 +160,7 @@ pub fn detail(ctx: &Ctx, d: &Detail) -> Markup {
                         @if !f.description.is_empty() { p class="food-desc" { (f.description) } }
                         @if !f.tags.is_empty() {
                             div class="cluster" {
-                                @for t in &f.tags { a class="chip" href=(link(ctx, "/foods", &[("tag", t)])) { (t) } }
+                                @for t in &f.tags { a class=(format!("tag {}", range(t))) href=(link(ctx, "/foods", &[("tag", t)])) { (t) } }
                             }
                         }
                         @if !f.aliases.is_empty() { p class="muted small" { "Also called " (f.aliases.join(", ")) } }
@@ -179,7 +179,7 @@ pub fn detail(ctx: &Ctx, d: &Detail) -> Markup {
                         ul class="ingredients" {
                             @for l in &d.lines {
                                 li {
-                                    span class="q" { (qty(l.amount, &l.unit)) }
+                                    span class="q num" { (qty(l.amount, &l.unit)) }
                                     span class="grow" {
                                         @if l.deleted {
                                             (l.name) span class="faint small" { " · no longer in Foods" }
