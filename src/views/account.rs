@@ -142,9 +142,9 @@ pub fn household(ctx: &Ctx, members: &[MemberRow], invites: &[Invite], join_base
             div class="stack-lg" {
                 section {
                     h2 { "People" }
-                    ul class="list" {
+                    ul class="people" {
                         @for m in members {
-                            li class="list-item member" {
+                            li class="person" {
                                 (avatar(&m.initials, &m.color))
                                 div class="grow" {
                                     span class="title" { (m.name) @if m.account_id == id.account.id { span class="faint" { " (you)" } } }
@@ -256,42 +256,54 @@ pub struct Tokens<'a> {
 pub fn settings(ctx: &Ctx, name: &str, email: &str, profile_error: Option<&str>, password_error: Option<&str>, tokens: &Tokens) -> Markup {
     html! {
         (page_header("Settings", Some("Your account, on every household you belong to."), html! {}))
-        div class="grid-2" {
-            section class="card stack" {
-                h2 { "Profile" }
-                (error_banner(profile_error))
-                (post_form(ctx, "/settings/profile", "stack", html! {
-                    div class="field" {
-                        label for="name" { "Display name" }
-                        input id="name" type="text" name="name" value=(name) autocomplete="name" required;
-                    }
-                    div class="field" {
-                        label for="email" { "Sign-in email" }
-                        input id="email" type="email" name="email" value=(email) autocomplete="email" required;
-                    }
-                    div class="form-actions" { button class="btn btn-primary" type="submit" { "Save profile" } }
-                }))
+        div class="walk walk-2" {
+            nav class="aisle-tabs" aria-label="Settings sections" {
+                a class="aisle-tab r0" href="#profile" { span { "Profile" } }
+                a class="aisle-tab r0" href="#password" { span { "Password" } }
+                a class="aisle-tab r0" href="#tokens" { span { "AI assistants" } }
+                a class="aisle-tab r0" href="#sign-out" { span { "Sign out" } }
             }
-            section class="card stack" {
-                h2 { "Password" }
-                (error_banner(password_error))
-                (post_form(ctx, "/settings/password", "stack", html! {
-                    div class="field" {
-                        label for="current" { "Current password" }
-                        input id="current" type="password" name="current" autocomplete="current-password" required;
-                    }
-                    div class="field" {
-                        label for="new" { "New password" }
-                        input id="new" type="password" name="new" autocomplete="new-password" minlength="8" required;
-                        span class="hint" { "At least eight characters. Other devices will be signed out." }
-                    }
-                    div class="form-actions" { button class="btn" type="submit" { "Change password" } }
-                }))
+            div class="stack-lg walk-main settings-main" {
+                section class="card stack aisle" id="profile" {
+                    h2 { "Profile" }
+                    (error_banner(profile_error))
+                    (post_form(ctx, "/settings/profile", "stack", html! {
+                        div class="form-row" {
+                            div class="field" {
+                                label for="name" { "Display name" }
+                                input id="name" type="text" name="name" value=(name) autocomplete="name" required;
+                            }
+                            div class="field" {
+                                label for="email" { "Sign-in email" }
+                                input id="email" type="email" name="email" value=(email) autocomplete="email" required;
+                            }
+                        }
+                        div class="form-actions" { button class="btn btn-primary" type="submit" { "Save profile" } }
+                    }))
+                }
+                section class="card stack aisle" id="password" {
+                    h2 { "Password" }
+                    (error_banner(password_error))
+                    (post_form(ctx, "/settings/password", "stack", html! {
+                        div class="form-row" {
+                            div class="field" {
+                                label for="current" { "Current password" }
+                                input id="current" type="password" name="current" autocomplete="current-password" required;
+                            }
+                            div class="field" {
+                                label for="new" { "New password" }
+                                input id="new" type="password" name="new" autocomplete="new-password" minlength="8" required;
+                                span class="hint" { "At least eight characters. Other devices will be signed out." }
+                            }
+                        }
+                        div class="form-actions" { button class="btn" type="submit" { "Change password" } }
+                    }))
+                }
+                (api_tokens(ctx, tokens))
+                section class="card stack aisle" id="sign-out" {
+                    (post_form(ctx, "/logout", "", html! { button class="btn" type="submit" { "Sign out" } }))
+                }
             }
-        }
-        (api_tokens(ctx, tokens))
-        section class="section" {
-            (post_form(ctx, "/logout", "", html! { button class="btn" type="submit" { "Sign out" } }))
         }
     }
 }
@@ -299,7 +311,7 @@ pub fn settings(ctx: &Ctx, name: &str, email: &str, profile_error: Option<&str>,
 fn api_tokens(ctx: &Ctx, t: &Tokens) -> Markup {
     let fmt = |d: chrono::DateTime<chrono::Utc>| d.with_timezone(&ctx.app.cfg.timezone).format("%-d %b %Y").to_string();
     html! {
-        section class="card stack section" id="tokens" {
+        section class="card stack aisle" id="tokens" {
             h2 { "AI assistants" }
             p class="muted small" {
                 "Connect an AI assistant that supports MCP, such as Claude, at "

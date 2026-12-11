@@ -603,9 +603,6 @@ body.bare::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 
 .auth .card h1 { font-size: 2rem; }
 .auth :focus-visible { outline-color: var(--focus); }
 .auth > :first-child :focus-visible { outline-color: var(--shell-ink); }
-.member { flex-wrap: wrap; }
-.member .cluster { margin-left: auto; }
-@media (max-width: 559px) { .member .cluster { flex-basis: 100%; justify-content: flex-end; } }
 .card .list { box-shadow: none; }
 .token-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--t-small); }
 .token-cmd { display: block; margin-top: 4px; font-size: var(--t-tiny); overflow-wrap: anywhere; }
@@ -790,3 +787,14 @@ body.bare::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 
 .aisle-head .inline { margin-left: auto; }
 .aisle-head.plain h2::before { display: none; }
 .prep-aside .ingredients .q { min-width: 64px; }
+
+/* ---------- Account layout ---------- */
+.settings-main .card > h2 { font-size: 1.5rem; font-weight: 850; font-stretch: var(--wide); }
+.settings-main .aisle { scroll-margin-top: 120px; }
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.person { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px var(--s3); align-items: center; padding: var(--s4); border-radius: var(--r-lg); background: var(--carton); border: 1px solid var(--line); box-shadow: var(--raise); }
+.person .avatar { width: 56px; height: 56px; font-size: 1.1rem; grid-row: span 2; }
+.person .title { font-size: 1.1rem; font-weight: 800; font-stretch: var(--semi); display: block; overflow-wrap: anywhere; }
+.person .meta { display: block; color: var(--ink-2); font-size: var(--t-small); overflow-wrap: anywhere; }
+.person > .chip { grid-column: 2; justify-self: start; }
+.person > .cluster { grid-column: 1 / -1; padding-top: var(--s2); border-top: 1px solid var(--line); margin-top: var(--s2); }
