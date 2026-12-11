@@ -341,3 +341,46 @@ async fn edits_items_records_cost_and_deletes(db: PgPool) {
     assert!(lines(&o, list).await.is_empty());
     assert_eq!(o.get(&path).await.status, StatusCode::NOT_FOUND);
 }
+
+#[sqlx::test(migrator = "mealplanner::MIGRATOR")]
+async fn prices_on_the_list_and_groups_by_tag(db: PgPool) {
+    let mut o = Client::new(db);
+    o.owner("owner@example.com").await;
+    let list = list_of(&o.post("/grocery", &[("name", "Shop")]).await);
+    o.post(&format!("/grocery/{list}/items"), &[("name", "Eggs"), ("amount", "12")]).await;
+    o.post(&format!("/grocery/{list}/items"), &[("name", "Paper towels")]).await;
+    let eggs = line(&lines(&o, list).await, "Eggs").id;
+    let ls = list.to_string();
+    let path = format!("/grocery/items/{eggs}/cost");
+    let db = o.db.clone();
+    let cost = || async {
+        sqlx::query_scalar::<_, Option<f64>>("SELECT cost FROM grocery_items WHERE id = $1").bind(eggs).fetch_one(&db).await.unwrap()
+    };
+
+    // the price box saves straight from the list and keeps the grouping
+    o.get(&format!("/grocery/{list}")).await.assert_contains("Price paid for Eggs");
+    let r = o.post(&path, &[("list", &ls), ("cost", "6.75"), ("group", "tag")]).await;
+    r.assert_redirect(&format!("/grocery/{list}?group=tag#item-{eggs}"));
+    assert_eq!(cost().await, Some(6.75));
+    o.get(&format!("/grocery/{list}")).await.assert_contains("$6.75");
+    let r = o.post(&path, &[("list", &ls), ("cost", "cheap")]).await;
+    assert_eq!(r.status, StatusCode::UNPROCESSABLE_ENTITY);
+    r.assert_contains("needs to be a number");
+    assert_eq!(o.post(&path, &[("list", &ls), ("cost", "-1")]).await.status, StatusCode::UNPROCESSABLE_ENTITY);
+    o.post(&path, &[("list", &ls), ("cost", "")]).await;
+    assert_eq!(cost().await, None);
+
+    // ingredients group under their tag; untagged lines come last
+    sqlx::query("INSERT INTO food_tags (food_id, tag) VALUES ($1, 'Dairy')").bind(o.food_id("Eggs").await).execute(&o.db).await.unwrap();
+    let r = o.get(&format!("/grocery/{list}?group=tag")).await;
+    let (dairy, none) = (r.body.find("<h2>Dairy</h2>").unwrap(), r.body.find("<h2>No tag</h2>").unwrap());
+    assert!(dairy < r.body.find("Eggs").unwrap() && none > dairy && r.body[none..].contains("Paper towels"));
+    o.get(&format!("/grocery/{list}")).await.assert_not_contains("<h2>Dairy</h2>");
+
+    // members see grouping but can't set prices
+    let mut m = o.member("member@example.com").await;
+    let r = m.get(&format!("/grocery/{list}?group=tag")).await;
+    r.assert_contains("<h2>Dairy</h2>");
+    r.assert_not_contains("Price paid for");
+    assert_eq!(m.post(&path, &[("list", &ls), ("cost", "1")]).await.status, StatusCode::FORBIDDEN);
+}

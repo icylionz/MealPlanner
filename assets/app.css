@@ -379,3 +379,7 @@ input.food-scale { width: 5.5em; min-height: 34px; padding: 4px 8px; }
 /* ---------- API tokens ---------- */
 .token-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
 .token-cmd { display: block; margin-top: 4px; font-size: .8rem; overflow-wrap: anywhere; }
+
+/* ---------- Grocery prices ---------- */
+.grocery-price input { width: 5.5em; min-height: 34px; padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.grocery-body .seg { justify-self: start; align-self: flex-start; }

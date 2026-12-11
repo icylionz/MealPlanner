@@ -197,6 +197,13 @@ fn item_json(i: &crate::store::grocery::Item) -> Value {
     })
 }
 
+/// An item with its ingredient's first tag ("" when none), for grouping.
+fn tagged(i: &crate::store::grocery::Item, tags: &std::collections::HashMap<Uuid, String>) -> Value {
+    let mut v = item_json(i);
+    v["tag"] = json!(i.ingredient_id.and_then(|f| tags.get(&f)).map_or("", String::as_str));
+    v
+}
+
 // ---------- parameters ----------
 
 #[derive(Deserialize, schemars::JsonSchema)]
@@ -856,8 +863,8 @@ impl Mcp {
             Ok(json!({
                 "id": v.list.id,
                 "name": v.list.name,
-                "open": v.open.iter().map(item_json).collect::<Vec<_>>(),
-                "done": v.done.iter().map(item_json).collect::<Vec<_>>(),
+                "open": v.open.iter().map(|i| tagged(i, &v.tags)).collect::<Vec<_>>(),
+                "done": v.done.iter().map(|i| tagged(i, &v.tags)).collect::<Vec<_>>(),
             }))
         }.await)
     }

@@ -106,25 +106,36 @@ pub fn index(ctx: &Ctx, lists: &[ListSummary], error: Option<&str>) -> Markup {
     }
 }
 
-fn item_row(ctx: &Ctx, i: &Item) -> Markup {
+fn item_row(ctx: &Ctx, i: &Item, by_tag: bool) -> Markup {
     let label = if i.checked { format!("Uncheck {}", i.name) } else { format!("Check off {}", i.name) };
     let amount = amount_text(i);
+    let owner = ctx.owner();
     html! {
         li id=(format!("item-{}", i.id)) class=(if i.checked { "grocery-item done" } else { "grocery-item" }) {
             (post_form(ctx, &format!("/grocery/items/{}/toggle", i.id), "toggle", html! {
                 @if !i.checked { input type="hidden" name="checked" value="1"; }
+                @if by_tag { input type="hidden" name="group" value="tag"; }
                 button type="submit" aria-label=(label) title=(label) { (icons::check()) }
             }))
             div class="grow" {
                 span class="name" { (i.name) }
                 @if needs_review(i) { " " span class="chip chip-warm" { "Check amount" } }
-                @if !amount.is_empty() || i.cost.is_some() {
+                @if !amount.is_empty() || (i.cost.is_some() && !owner) {
                     div class="meta muted small" {
                         (amount)
-                        @if let Some(c) = i.cost { @if !amount.is_empty() { " · " } span class="num" { (money(c)) } }
+                        @if !owner { @if let Some(c) = i.cost { @if !amount.is_empty() { " · " } span class="num" { (money(c)) } } }
                     }
                 }
                 @if !i.note.is_empty() && !needs_review(i) { div class="faint small" { (i.note) } }
+            }
+            @if owner {
+                (post_form(ctx, &format!("/grocery/items/{}/cost", i.id), "grocery-price", html! {
+                    input type="hidden" name="list" value=(i.list_id);
+                    @if by_tag { input type="hidden" name="group" value="tag"; }
+                    input type="text" inputmode="decimal" name="cost" placeholder="Price"
+                        value=[i.cost.map(|c| format!("{c:.2}"))] aria-label=(format!("Price paid for {}", i.name));
+                    button class="sr-only" type="submit" { "Save price" }
+                }))
             }
             a class="more" href=(ctx.path(&format!("/grocery/items/{}", i.id))) aria-label=(format!("Details for {}", i.name)) {
                 "Details"
@@ -133,7 +144,21 @@ fn item_row(ctx: &Ctx, i: &Item) -> Markup {
     }
 }
 
-pub fn list(ctx: &Ctx, v: &ListView, error: Option<&str>) -> Markup {
+/// Open items under their ingredient's tag, tags A to Z, untagged last.
+fn by_tag(v: &ListView) -> Vec<(&str, Vec<&Item>)> {
+    let mut groups: Vec<(&str, Vec<&Item>)> = Vec::new();
+    for i in &v.open {
+        let tag = i.ingredient_id.and_then(|f| v.tags.get(&f)).map_or("", String::as_str);
+        match groups.iter_mut().find(|(t, _)| *t == tag) {
+            Some((_, items)) => items.push(i),
+            None => groups.push((tag, vec![i])),
+        }
+    }
+    groups.sort_by_key(|(t, _)| (t.is_empty(), t.to_lowercase()));
+    groups
+}
+
+pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Markup {
     let owner = ctx.owner();
     let (done, total) = (v.done.len(), v.open.len() + v.done.len());
     let cost: f64 = v.open.iter().chain(&v.done).filter_map(|i| i.cost).sum();
@@ -166,16 +191,31 @@ pub fn list(ctx: &Ctx, v: &ListView, error: Option<&str>) -> Markup {
                             html! { a class="btn" href=(ctx.path("/grocery")) { "All lists" } }))
                     }
                 }
+                @if total > 0 {
+                    nav class="seg" aria-label="Arrange items" {
+                        a href=(ctx.path(&format!("/grocery/{id}"))) aria-current=[(!grouped).then_some("page")] { "List order" }
+                        a href=(ctx.path(&format!("/grocery/{id}?group=tag"))) aria-current=[grouped.then_some("page")] { "Group by tag" }
+                    }
+                }
                 @if !v.open.is_empty() {
-                    section {
-                        h2 class="sr-only" { "To buy" }
-                        ul class="list" { @for i in &v.open { (item_row(ctx, i)) } }
+                    @if grouped {
+                        @for (tag, items) in by_tag(v) {
+                            section {
+                                h2 { @if tag.is_empty() { "No tag" } @else { (tag) } }
+                                ul class="list" { @for i in items { (item_row(ctx, i, true)) } }
+                            }
+                        }
+                    } @else {
+                        section {
+                            h2 class="sr-only" { "To buy" }
+                            ul class="list" { @for i in &v.open { (item_row(ctx, i, false)) } }
+                        }
                     }
                 }
                 @if !v.done.is_empty() {
                     section {
                         h2 { "In the basket" }
-                        ul class="list" { @for i in &v.done { (item_row(ctx, i)) } }
+                        ul class="list" { @for i in &v.done { (item_row(ctx, i, grouped)) } }
                     }
                 }
             }

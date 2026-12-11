@@ -1,6 +1,7 @@
 //! Live grocery lists: list and item editing, ticking off, and generating
 //! aggregated ingredients from meals or foods with source traceability.
 
+use std::collections::HashMap;
 use std::time::Instant;
 
 use chrono::{NaiveDate, Utc};
@@ -24,6 +25,8 @@ pub struct ListView {
     pub list: List,
     pub open: Vec<Item>,
     pub done: Vec<Item>,
+    /// Each ingredient's first tag, alphabetically, for grouping.
+    pub tags: HashMap<Uuid, String>,
 }
 
 /// One contribution to a grocery line: why it is on the list.
@@ -69,7 +72,12 @@ pub async fn lists(db: &PgPool, hh: Uuid) -> Result<Vec<ListSummary>> {
 pub async fn list(db: &PgPool, hh: Uuid, id: Uuid) -> Result<ListView> {
     let list = store::list(db, hh, id).await?.ok_or(Error::NotFound)?;
     let (done, open) = store::items(db, id).await?.into_iter().partition(|i| i.checked);
-    Ok(ListView { list, open, done })
+    let mut tags = HashMap::new();
+    // Sorted by tag, so the first one per food wins.
+    for t in crate::store::foods::tags(db, hh).await? {
+        tags.entry(t.food_id).or_insert(t.text);
+    }
+    Ok(ListView { list, open, done, tags })
 }
 
 fn list_name(name: &str) -> Result<&str> {
@@ -190,6 +198,21 @@ pub async fn update_item(db: &PgPool, hh: Uuid, actor: Uuid, id: Uuid, e: &ItemE
     store::update_item(&mut *tx, id, &u).await?;
     tx.commit().await?;
     Ok(())
+}
+
+/// Sets what was paid for a line as it stands; `None` clears it. Returns the list.
+pub async fn set_cost(db: &PgPool, hh: Uuid, actor: Uuid, id: Uuid, cost: Option<f64>) -> Result<Uuid> {
+    let cur = store::item(db, hh, id).await?.ok_or(Error::NotFound)?;
+    let edit = ItemEdit {
+        name: &cur.name,
+        amount: cur.amount,
+        unit: &cur.unit,
+        variant: &cur.variant_text,
+        note: &cur.note,
+        cost,
+    };
+    update_item(db, hh, actor, id, &edit).await?;
+    Ok(cur.list_id)
 }
 
 /// Re-expresses a line in another unit, using the food's density for volume
