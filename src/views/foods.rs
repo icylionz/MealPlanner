@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 use uuid::Uuid;
 
-use super::{back, button_form, empty, error_banner, icons, money, page_header, post_form, qty, Palette};
+use super::{back, button_form, empty, error_banner, icons, money, page_header, post_form, qty, label, Palette};
 use crate::core::catalog::{Catalog, Cost, Estimate, Filter, Food, Line};
 use crate::units;
 use crate::web::Ctx;
@@ -60,59 +60,71 @@ pub fn list(ctx: &Ctx, d: &ListPage) -> Markup {
     };
     html! {
         (page_header("Foods", Some("Recipes and the ingredients in them."), actions))
-        div class="stack foods-filters" {
-            form method="get" action=(ctx.path("/foods")) class="search-row" role="search" {
-                input type="hidden" name="kind" value=(f.kind);
-                input type="hidden" name="tag" value=(f.tag);
-                input type="search" name="q" value=(f.query) placeholder="Search by name or another name it goes by" aria-label="Search foods";
-                button class="btn" type="submit" { "Search" }
-            }
-            nav class="seg" aria-label="Kind" {
-                @for (kind, label) in [("", "Everything"), ("recipe", "Recipes"), ("ingredient", "Ingredients")] {
-                    a href=(page_link(kind, &f.tag, 1)) aria-current=[(f.kind == kind).then_some("page")] { (label) }
-                }
-            }
-            @if !d.tags.is_empty() {
-                div class="cluster" aria-label="Tags" {
-                    @for t in &d.tags {
-                        @if *t == f.tag {
-                            a class="chip on" aria-current="true" href=(page_link(&f.kind, "", 1)) title="Clear tag" { (t) " ×" }
-                        } @else {
-                            a class="chip" href=(page_link(&f.kind, t, 1)) { @let c = d.palette.get(t); @if c != "r0" { span class=(format!("dot {c}")) {} } (t) }
-                        }
+        div class="walk walk-2" {
+            nav class="aisle-tabs" aria-label="Tags" {
+                a class="aisle-tab r0" href=(page_link(&f.kind, "", 1)) aria-current=[f.tag.is_empty().then_some("true")] { span { "All foods" } }
+                @for t in &d.tags {
+                    @if *t == f.tag {
+                        a class=(format!("aisle-tab {}", d.palette.get(t))) aria-current="true" href=(page_link(&f.kind, "", 1)) title="Clear tag" { span { (label(t)) } span aria-hidden="true" { "×" } }
+                    } @else {
+                        a class=(format!("aisle-tab {}", d.palette.get(t))) href=(page_link(&f.kind, t, 1)) { span { (label(t)) } }
                     }
                 }
             }
-        }
-        @if d.total == 0 {
-            @if !f.query.is_empty() || !f.tag.is_empty() || !f.kind.is_empty() {
-                (empty("Nothing matches", "Try a shorter search, or clear the filters.",
-                    html! { a class="btn" href=(ctx.path("/foods")) { "Clear filters" } }))
-            } @else {
-                (empty("Add your first food", "Recipes and the ingredients that go into them all live here.", html! {
-                    @if ctx.owner() { a class="btn btn-primary" href=(ctx.path("/foods/new")) { "Add a food" } }
-                }))
-            }
-        } @else {
-            ul class="list" {
-                @for food in d.foods {
-                    li {
-                        a class="list-item" href=(ctx.path(&format!("/foods/{}", food.id))) {
-                            div class="grow" {
-                                span class="title" { (food.name) }
-                                span class="meta" { (meta(food)) }
+            div class="stack-lg walk-main" {
+                div class="stack foods-filters" {
+                    form method="get" action=(ctx.path("/foods")) class="search-row" role="search" {
+                        input type="hidden" name="kind" value=(f.kind);
+                        input type="hidden" name="tag" value=(f.tag);
+                        input type="search" name="q" value=(f.query) placeholder="Search by name or another name it goes by" aria-label="Search foods";
+                        button class="btn" type="submit" { "Search" }
+                    }
+                    nav class="seg" aria-label="Kind" {
+                        @for (kind, label) in [("", "Everything"), ("recipe", "Recipes"), ("ingredient", "Ingredients")] {
+                            a href=(page_link(kind, &f.tag, 1)) aria-current=[(f.kind == kind).then_some("page")] { (label) }
+                        }
+                    }
+                }
+                @if d.total == 0 {
+                    @if !f.query.is_empty() || !f.tag.is_empty() || !f.kind.is_empty() {
+                        (empty("Nothing matches", "Try a shorter search, or clear the filters.",
+                            html! { a class="btn" href=(ctx.path("/foods")) { "Clear filters" } }))
+                    } @else {
+                        (empty("Add your first food", "Recipes and the ingredients that go into them all live here.", html! {
+                            @if ctx.owner() { a class="btn btn-primary" href=(ctx.path("/foods/new")) { "Add a food" } }
+                        }))
+                    }
+                } @else {
+                    @if !f.tag.is_empty() {
+                        div class=(format!("aisle-head {}", d.palette.get(&f.tag))) {
+                            h2 { (label(&f.tag)) }
+                            span class="count num" { (d.total) @if d.total == 1 { " food" } @else { " foods" } }
+                        }
+                    }
+                    ul class="list walk-list food-list" {
+                        @for food in d.foods {
+                            li {
+                                a class="list-item" href=(ctx.path(&format!("/foods/{}", food.id))) {
+                                    span class=(if food.is_recipe() { "food-kind recipe" } else { "food-kind" }) aria-hidden="true" {
+                                        @if food.is_recipe() { (icons::foods()) } @else { (icons::grocery()) }
+                                    }
+                                    div class="grow" {
+                                        span class="title" { (food.name) }
+                                        span class="meta" { (meta(food)) }
+                                    }
+                                    span class="food-tags" { @for t in food.tags.iter().take(2) { span class=(format!("tag {}", d.palette.get(t))) { (t) } } }
+                                    (icons::chevron_right())
+                                }
                             }
-                            span class="food-tags" { @for t in food.tags.iter().take(2) { span class=(format!("tag {}", d.palette.get(t))) { (t) } } }
-                            (icons::chevron_right())
                         }
                     }
-                }
-            }
-            @if d.pages > 1 {
-                nav class="between foods-pager" aria-label="Pages" {
-                    @if d.page > 1 { a class="btn btn-sm" href=(page_link(&f.kind, &f.tag, d.page - 1)) { "Previous" } } @else { span {} }
-                    span class="muted small num" { "Page " (d.page) " of " (d.pages) " · " (d.total) " foods" }
-                    @if d.page < d.pages { a class="btn btn-sm" href=(page_link(&f.kind, &f.tag, d.page + 1)) { "Next" } } @else { span {} }
+                    @if d.pages > 1 {
+                        nav class="between foods-pager" aria-label="Pages" {
+                            @if d.page > 1 { a class="btn btn-sm" href=(page_link(&f.kind, &f.tag, d.page - 1)) { "Previous" } } @else { span {} }
+                            span class="muted small num" { "Page " (d.page) " of " (d.pages) " · " (d.total) " foods" }
+                            @if d.page < d.pages { a class="btn btn-sm" href=(page_link(&f.kind, &f.tag, d.page + 1)) { "Next" } } @else { span {} }
+                        }
+                    }
                 }
             }
         }
@@ -155,21 +167,34 @@ pub fn detail(ctx: &Ctx, d: &Detail) -> Markup {
                 "This food was removed from Foods. It stays readable here for the meals and lists that used it."
             }
         }
-        div class="grid-aside" {
-            div class="stack-lg" {
-                @if !f.description.is_empty() || !f.tags.is_empty() || !f.aliases.is_empty() {
-                    section class="stack" {
-                        @if !f.description.is_empty() { p class="food-desc" { (f.description) } }
-                        @if !f.tags.is_empty() {
-                            div class="cluster" {
-                                @for t in &f.tags { a class=(format!("tag {}", d.palette.get(t))) href=(link(ctx, "/foods", &[("tag", t)])) { (t) } }
-                            }
-                        }
-                        @if !f.aliases.is_empty() { p class="muted small" { "Also called " (f.aliases.join(", ")) } }
+        @let servings_word = |n: f64| qty(n, if n == 1.0 { "serving" } else { "servings" });
+        div class="facts-strip" {
+            @if f.is_recipe() {
+                div class="fact" { span class="fact-k" { "Makes" } span class="fact-v num" { (units::format(f.servings)) } span class="fact-u" { @if f.servings == 1.0 { "serving" } @else { "servings" } @if let Some(y) = f.yield_amount { " · " (qty(y, &f.unit)) } } }
+            } @else if !f.unit.is_empty() {
+                div class="fact" { span class="fact-k" { "Measured in" } span class="fact-v" { (f.unit) } }
+            }
+            @if f.prep_min > 0 { div class="fact" { span class="fact-k" { "Prep" } span class="fact-v num" { (minutes(f.prep_min)) } } }
+            @if f.cook_min > 0 { div class="fact" { span class="fact-k" { "Cook" } span class="fact-v num" { (minutes(f.cook_min)) } } }
+            @if d.estimate.leaves > 0 && d.estimate.known() {
+                div class="fact" { span class="fact-k" { "Estimated cost" } span class="fact-v num" { (money(d.estimate.total)) } span class="fact-u" { "for " (servings_word(d.servings)) } }
+            }
+        }
+        @if !f.description.is_empty() || !f.tags.is_empty() || !f.aliases.is_empty() {
+            section class="stack food-intro" {
+                @if !f.description.is_empty() { p class="food-desc" { (f.description) } }
+                @if !f.tags.is_empty() {
+                    div class="cluster" {
+                        @for t in &f.tags { a class=(format!("tag {}", d.palette.get(t))) href=(link(ctx, "/foods", &[("tag", t)])) { (t) } }
                     }
                 }
+                @if !f.aliases.is_empty() { p class="muted small" { "Also called " (f.aliases.join(", ")) } }
+            }
+        }
+        @if f.is_recipe() || !d.steps.is_empty() {
+            div class="cook" {
                 @if f.is_recipe() {
-                    section class="card" {
+                    section class="card cook-ingredients" {
                         div class="card-title" {
                             h2 { "Ingredients" }
                             form method="get" action=(ctx.path(&base)) class="cluster" {
@@ -197,81 +222,70 @@ pub fn detail(ctx: &Ctx, d: &Detail) -> Markup {
                     }
                 }
                 @if !d.steps.is_empty() {
-                    section class="card" {
+                    section class="cook-method" {
                         h2 { "Method" }
                         ol class="steps" { @for s in &d.steps { li { (s) } } }
                     }
                 }
             }
-            aside class="stack-lg" {
-                section class="card" {
-                    h2 { "About" }
-                    dl class="facts" {
-                        @if f.is_recipe() {
-                            dt { "Makes" }
-                            dd {
-                                (qty(f.servings, if f.servings == 1.0 { "serving" } else { "servings" }))
-                                @if let Some(y) = f.yield_amount { " · " (qty(y, &f.unit)) }
-                            }
-                        } @else if !f.unit.is_empty() {
-                            dt { "Measured in" } dd { (f.unit) }
-                        }
-                        @if f.prep_min > 0 { dt { "Prep" } dd { (minutes(f.prep_min)) } }
-                        @if f.cook_min > 0 { dt { "Cook" } dd { (minutes(f.cook_min)) } }
-                        dt { "Density" }
-                        dd {
-                            @if let Some(dens) = f.density {
-                                span class="num" { (units::format(dens)) " g per ml" } " "
-                                @if f.density_source == "custom" {
-                                    span class="chip chip-warm" { "Custom" }
-                                } @else {
-                                    span class="chip" { "Starter value" }
-                                }
+        }
+        div class="food-more" {
+            section class="card" {
+                h2 { "About" }
+                dl class="facts" {
+                    dt { "Density" }
+                    dd {
+                        @if let Some(dens) = f.density {
+                            span class="num" { (units::format(dens)) " g per ml" } " "
+                            @if f.density_source == "custom" {
+                                span class="chip chip-warm" { "Custom" }
                             } @else {
-                                span class="muted" { "Not set, so cups and grams stay separate" }
-                            }
-                        }
-                        @if let Some(c) = d.cost {
-                            dt { "Last paid" } dd class="num" { (money(c.total)) " for " (qty(c.amount, &c.unit)) }
-                        }
-                        @if !f.source_url.is_empty() {
-                            dt { "Source" }
-                            dd {
-                                @if crate::core::planner::valid_link(&f.source_url) {
-                                    a class="food-source" href=(f.source_url) rel="noopener noreferrer nofollow" target="_blank" { (f.source_url) }
-                                } @else {
-                                    span class="food-source" { (f.source_url) }
-                                }
-                                @if let Some(at) = f.imported_at { br; span class="faint small" { "Imported " (at.format("%-d %b %Y")) } }
-                            }
-                        }
-                    }
-                }
-                @if d.estimate.leaves > 0 {
-                    section class="card" {
-                        h2 { "Estimated cost" }
-                        @if d.estimate.known() {
-                            p class="food-cost num" { (money(d.estimate.total)) }
-                            p class="muted small" {
-                                "For " (qty(d.servings, if d.servings == 1.0 { "serving" } else { "servings" })) ". "
-                                @if d.estimate.partial() {
-                                    (d.estimate.priced) " of " (d.estimate.leaves) " ingredients priced, so the real cost is higher."
-                                } @else {
-                                    "Every ingredient priced."
-                                }
+                                span class="chip" { "Starter value" }
                             }
                         } @else {
-                            p class="muted small" { "No prices yet. Record what you pay on a grocery list to see an estimate." }
+                            span class="muted" { "Not set, so cups and grams stay separate" }
+                        }
+                    }
+                    @if let Some(c) = d.cost {
+                        dt { "Last paid" } dd class="num" { (money(c.total)) " for " (qty(c.amount, &c.unit)) }
+                    }
+                    @if !f.source_url.is_empty() {
+                        dt { "Source" }
+                        dd {
+                            @if crate::core::planner::valid_link(&f.source_url) {
+                                a class="food-source" href=(f.source_url) rel="noopener noreferrer nofollow" target="_blank" { (f.source_url) }
+                            } @else {
+                                span class="food-source" { (f.source_url) }
+                            }
+                            @if let Some(at) = f.imported_at { br; span class="faint small" { "Imported " (at.format("%-d %b %Y")) } }
                         }
                     }
                 }
-                @if !d.used_in.is_empty() {
-                    section {
-                        h2 { "Used in" }
-                        ul class="list" {
-                            @for u in &d.used_in {
-                                li { a class="list-item" href=(ctx.path(&format!("/foods/{}", u.id))) { span class="grow title" { (u.name) } (icons::chevron_right()) } }
+            }
+            @if d.estimate.leaves > 0 {
+                section class="card" {
+                    h2 { "Estimated cost" }
+                    @if d.estimate.known() {
+                        p class="food-cost num" { (money(d.estimate.total)) }
+                        p class="muted small" {
+                            "For " (servings_word(d.servings)) ". "
+                            @if d.estimate.partial() {
+                                (d.estimate.priced) " of " (d.estimate.leaves) " ingredients priced, so the real cost is higher."
+                            } @else {
+                                "Every ingredient priced."
                             }
+                        }
+                    } @else {
+                        p class="muted small" { "No prices yet. Record what you pay on a grocery list to see an estimate." }
+                    }
+                }
+            }
+            @if !d.used_in.is_empty() {
+                section {
+                    h2 { "Used in" }
+                    ul class="list" {
+                        @for u in &d.used_in {
+                            li { a class="list-item" href=(ctx.path(&format!("/foods/{}", u.id))) { span class="grow title" { (u.name) } (icons::chevron_right()) } }
                         }
                     }
                 }

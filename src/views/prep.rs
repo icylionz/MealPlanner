@@ -117,46 +117,60 @@ pub fn detail(ctx: &Ctx, v: &View, error: Option<&str>) -> Markup {
             a class="btn" href=(ctx.path(&format!("{base}/print"))) { (icons::print()) "Print view" }
         }))
         (error_banner(error))
-        div class="grid-aside" {
-            div class="stack-lg" {
+        div class=(if v.foods.is_empty() { "grid-aside" } else { "walk" }) {
+            @if !v.foods.is_empty() {
+                nav class="aisle-tabs" aria-label="Foods in this session" {
+                    @for pf in &v.foods {
+                        a class="aisle-tab r0" href=(format!("#food-{}", pf.food.id)) { span { (pf.food.name) } span class="num" { (amount(pf.servings)) } }
+                    }
+                    a class="aisle-tab r1" href="#totals" { span { "Everything you need" } }
+                }
+            }
+            div class="stack-lg walk-main" {
                 @if v.foods.is_empty() {
                     (empty("Nothing to prep yet", if owner { "Add the recipes you're cooking in this session." }
                         else { "The owner hasn't added any foods to this session yet." }, html! {}))
                 }
-                @for pf in &v.foods {
-                    section class="card stack" {
-                        div class="card-title" {
+                @for (n, pf) in v.foods.iter().enumerate() {
+                    section class="aisle prep-food" id=(format!("food-{}", pf.food.id)) {
+                        div class="aisle-head plain" {
                             h2 { (pf.food.name) }
                             @if owner {
                                 (button_form(ctx, &format!("{base}/foods/{}/delete", pf.food.id), "Remove", "btn btn-sm btn-ghost",
                                     Some("Take this food out of the session?")))
                             }
                         }
-                        @if owner {
-                            (post_form(ctx, &format!("{base}/foods"), "cluster prep-servings", html! {
-                                input type="hidden" name="food_id" value=(pf.food.id);
-                                label class="sr-only" for=(format!("servings-{}", pf.food.id)) { "Servings" }
-                                input id=(format!("servings-{}", pf.food.id)) type="text" inputmode="decimal" name="servings"
-                                    value=(amount(pf.servings)) size="5";
-                                span class="muted small" { "servings" }
-                                button class="btn btn-sm" type="submit" { "Update" }
-                            }))
-                        } @else {
-                            p class="muted small" { (servings(pf.servings)) }
+                        div class="card stack" {
+                            @if owner {
+                                (post_form(ctx, &format!("{base}/foods"), "cluster prep-servings", html! {
+                                    input type="hidden" name="food_id" value=(pf.food.id);
+                                    label class="sr-only" for=(format!("servings-{}", pf.food.id)) { "Servings" }
+                                    input id=(format!("servings-{}", pf.food.id)) type="text" inputmode="decimal" name="servings"
+                                        value=(amount(pf.servings)) size="5";
+                                    span class="muted small" { "servings" }
+                                    button class="btn btn-sm" type="submit" { "Update" }
+                                }))
+                            } @else {
+                                p class="muted small" { (servings(pf.servings)) }
+                            }
+                            @if pf.lines.is_empty() {
+                                p class="muted small" { "A single ingredient, nothing to break down." }
+                            } @else {
+                                (lines(&pf.lines))
+                            }
+                            @if !pf.steps.is_empty() {
+                                ol class="steps" { @for st in &pf.steps { li { (st) } } }
+                            }
                         }
-                        @if pf.lines.is_empty() {
-                            p class="muted small" { "A single ingredient, nothing to break down." }
-                        } @else {
-                            (lines(&pf.lines))
-                        }
-                        @if !pf.steps.is_empty() {
-                            ol class="steps" { @for st in &pf.steps { li { (st) } } }
+                        @match v.foods.get(n + 1) {
+                            Some(next) => { a class="aisle-next" href=(format!("#food-{}", next.food.id)) { "Next: " (next.food.name) (icons::chevron_right()) } }
+                            None => { a class="aisle-next" href="#totals" { "Next: Everything you need" (icons::chevron_right()) } }
                         }
                     }
                 }
             }
-            div class="stack-lg" {
-                section class="card stack" {
+            aside class="stack-lg prep-aside" {
+                section class="card stack" id="totals" {
                     h2 { "Everything you need" }
                     @if v.totals.is_empty() {
                         p class="muted small" { "Ingredients add up here once the session has foods." }

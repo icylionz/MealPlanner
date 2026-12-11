@@ -544,12 +544,10 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 @media (min-width: 720px) { .editor-row.plan-extra { grid-template-columns: 1fr 140px; } }
 
 /* ---------- Foods ---------- */
-.foods-filters { margin-bottom: var(--s5); }
 .foods-filters .seg { justify-self: start; }
 .foods-pager { margin-top: var(--s4); }
 .food-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 40%; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--rc); flex: none; }
-.chip.on .dot { outline: 1.5px solid var(--carton); }
 a.tag:hover { filter: brightness(0.92); }
 .food-desc { font-size: 1.1rem; white-space: pre-line; margin: 0; max-width: 65ch; }
 input.food-scale { width: 5.5em; min-height: 36px; padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -764,3 +762,31 @@ body.bare::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 
 .fig-unit { font-size: 1rem; font-weight: 750; color: var(--ink-2); }
 .fig .meta { color: var(--ink-2); font-size: var(--t-small); }
 .fig .progress { display: block; }
+
+/* ---------- Foods layout ---------- */
+/* The library uses the aisle grammar: tag tabs (sticky on phones, an index on desktop). */
+@media (min-width: 900px) { .walk-2 { grid-template-columns: 200px minmax(0, 1fr); } }
+.aisle-tab[aria-current] { outline: 3px solid var(--ink); outline-offset: -3px; }
+.food-list .list-item { min-height: 64px; }
+.food-kind { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r); background: var(--carton-2); color: var(--ink-2); flex: none; }
+.food-kind.recipe { background: var(--brand-wash); color: var(--brand-text); }
+/* Recipe page: fact tiles, then ingredients beside the method, details below. */
+.facts-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s2); margin-bottom: var(--s5); }
+.fact { display: grid; gap: 2px; align-content: start; padding: 12px 14px; border-radius: var(--r-lg); background: var(--carton); border: 1px solid var(--line); box-shadow: var(--raise); min-width: 0; }
+.fact-k { font-size: var(--t-tiny); font-weight: 800; color: var(--ink-2); }
+.fact-v { font-size: 1.6rem; font-weight: 900; font-stretch: var(--wide); line-height: 1.05; overflow-wrap: anywhere; }
+.fact-u { font-size: var(--t-small); color: var(--ink-2); font-weight: 600; }
+.food-intro { margin-bottom: var(--s5); }
+.cook { display: grid; gap: var(--s5); align-items: start; margin-bottom: var(--s7); }
+.cook > * { min-width: 0; }
+.cook-method h2 { margin-bottom: var(--s3); }
+.cook-method .steps li { font-size: 1.05rem; line-height: 1.55; }
+.food-more { display: grid; gap: var(--s5); align-items: start; }
+@media (min-width: 900px) {
+  .cook { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: var(--s7); }
+  .cook-ingredients { position: sticky; top: 24px; }
+  .food-more { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+}
+.aisle-head .inline { margin-left: auto; }
+.aisle-head.plain h2::before { display: none; }
+.prep-aside .ingredients .q { min-width: 64px; }
