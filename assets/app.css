@@ -51,8 +51,6 @@
 
   /* Type: the platform's own font, like a native app. */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --wide: 100%;
-  --semi: 100%;
   --t-display: 2.125rem;
   --t-h2: 1.25rem;
   --t-h3: 1.0625rem;
@@ -303,8 +301,7 @@ a.chip:hover { border-color: var(--line-2); }
 .tag { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 9px 2px 7px; border-radius: 999px; background: var(--fill); color: var(--ink); font-size: var(--t-tiny); font-weight: 600; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rc, var(--line-2)); flex: none; }
 
-.avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: #fff; font-size: var(--t-tiny); font-weight: 700; flex: none; }
-@media (prefers-color-scheme: dark) { .avatar { color: #1c1c1e; } }
+.avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--accent-ink); font-size: var(--t-tiny); font-weight: 700; flex: none; }
 .m1 { background: var(--m1); } .m2 { background: var(--m2); } .m3 { background: var(--m3); } .m4 { background: var(--m4); }
 .m5 { background: var(--m5); } .m6 { background: var(--m6); } .m7 { background: var(--m7); } .m8 { background: var(--m8); }
 
@@ -319,7 +316,7 @@ a.chip:hover { border-color: var(--line-2); }
   cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .seg label { display: inline-flex; position: relative; }
-.seg a:hover, .seg label:hover > span { color: var(--ink); }
+.seg a:hover, .seg label:hover > span { background: var(--chrome-hover); }
 .seg a[aria-current="page"], .seg input:checked + span { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -425,10 +422,6 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 /* ---------- Grocery ---------- */
 .page-title { min-width: 0; flex: 1 1 260px; }
 .page-head .progress { max-width: 420px; }
-@media (max-width: 899px) {
-  .with-nav .main > .page-head .progress { background: rgb(255 255 255 / 0.25); max-width: none; }
-  .with-nav .main > .page-head .progress > span { background: var(--accent); }
-}
 .gi-add { display: grid; gap: var(--s2); grid-template-columns: 1fr 1fr auto; }
 .gi-add input[name="name"] { grid-column: 1 / -1; }
 @media (min-width: 560px) { .gi-add { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) auto; } .gi-add input[name="name"] { grid-column: auto; } }
@@ -469,7 +462,7 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 .meal-sub { display: block; color: var(--ink-2); font-size: var(--t-small); }
 .meal.past .meal-title { color: var(--ink-2); font-weight: 500; }
 .meal.past .meal-sub { color: var(--ink-3); }
-/* The next meal: one size step up, outlined and lifted. */
+/* The next meal: one size step up and lifted. */
 .hero { display: block; margin-bottom: var(--s4); padding: var(--s4) var(--s5) var(--s5); border: 0; border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--lift); transition: transform var(--dur) var(--ease); }
 .hero:hover { transform: translateY(-1px); }
 .hero .hero-when { display: flex; align-items: center; flex-wrap: wrap; gap: 4px var(--s2); margin: 0; font-size: var(--t-small); font-weight: 600; color: var(--ink-2); }
@@ -494,7 +487,7 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 }
 @media (pointer: coarse) { .plan-jump-form .plan-jump { min-height: 40px; } }
 .plan-empty a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
-/* Week grid: seven grey shelves, today's lifted out in white. */
+
 .plan-narrow { max-width: 520px; }
 .plan-editor { max-width: 760px; }
 .plan-link { overflow-wrap: anywhere; }
@@ -641,7 +634,7 @@ input.food-scale { width: 5.5em; min-height: 36px; padding: 4px 8px; text-align:
   .week-day:not(:has(.week-meal)) .week-slot-name { width: auto; font-size: 0; gap: 0; }
   .week-day:not(:has(.week-meal)) .week-add { width: auto; height: var(--tap); padding: 0 8px; gap: 4px; grid-auto-flow: column; }
   .week-day:not(:has(.week-meal)) .week-slot-name .dot { display: none; }
-  .week-day:not(:has(.week-meal)) .week-add::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--rc); }
+  .week-day:not(:has(.week-meal)) .week-add::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
   .week-day:not(:has(.week-meal)) .week-slot:nth-of-type(1) .week-add { --rc: var(--r1); }
   .week-day:not(:has(.week-meal)) .week-slot:nth-of-type(2) .week-add { --rc: var(--r2); }
   .week-day:not(:has(.week-meal)) .week-slot:nth-of-type(3) .week-add { --rc: var(--r3); }
@@ -700,7 +693,7 @@ input.food-scale { width: 5.5em; min-height: 36px; padding: 4px 8px; text-align:
 .coming { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
 @media (min-width: 560px) { .coming { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .coming-day { display: grid; gap: 2px; align-content: start; min-height: 92px; padding: 10px 12px; border-radius: var(--r-lg); background: var(--surface); border: 0; color: var(--ink); text-decoration: none; transition: border-color var(--dur) var(--ease); }
-.coming-day:hover { border-color: var(--accent); }
+.coming-day:hover { background: var(--fill); }
 .coming-dow { font-size: var(--t-tiny); font-weight: 700; color: var(--ink-2); }
 .coming-day b { font-size: 1.6rem; font-weight: 700; line-height: 1; }
 .coming-n { margin-top: auto; font-size: var(--t-tiny); font-weight: 600; color: var(--accent-text); }
@@ -708,7 +701,7 @@ input.food-scale { width: 5.5em; min-height: 36px; padding: 4px 8px; text-align:
 .coming-day.free .coming-n { color: var(--ink-2); font-weight: 500; }
 .figs { display: grid; gap: var(--s2); }
 .fig { display: grid; gap: 2px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--surface); border: 0; color: var(--ink); text-decoration: none; transition: border-color var(--dur) var(--ease); }
-.fig:hover { border-color: var(--accent); }
+.fig:hover { background: var(--fill); }
 .fig-name { font-weight: 600; overflow-wrap: anywhere; }
 .fig-num { font-size: 2rem; font-weight: 700; line-height: 1.05; }
 .fig-unit { font-size: 1rem; font-weight: 600; color: var(--ink-2); }

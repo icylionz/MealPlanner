@@ -1,93 +1,107 @@
 ---
 name: Meals
-description: A household meal planner dressed as a supermarket own-brand range.
+description: A household meal planner that sits beside native recipe apps like Mela and Paprika.
 colors:
-  shelf: "#eef0f5"
-  shelf-deep: "#dce0ea"
-  carton: "#ffffff"
-  carton-2: "#e6e9f1"
-  ink: "#121521"
-  ink-2: "#464b5e"
-  ink-3: "#5f6478"
-  line: "#dde0e9"
-  line-2: "#c3c7d4"
-  field: "#7d8296"
-  shell: "#1b3fd1"
-  shell-ink: "#ffffff"
-  shell-ink-2: "#cdd6ff"
-  brand: "#1b3fd1"
-  brand-hover: "#1533ad"
-  brand-wash: "#e5eaff"
-  brand-text: "#1b3fd1"
-  flash: "#ffc928"
-  flash-hover: "#f2b90c"
-  range-yellow: "#ffc928"
-  range-leaf: "#0d8247"
-  range-tomato: "#d63a22"
-  range-sky: "#49b2f2"
-  range-plum: "#7b47c8"
-  range-orange: "#ff8c1a"
-  ok: "#0f7a44"
-  ok-wash: "#dff3e7"
-  danger: "#b42318"
-  danger-wash: "#fde8e5"
-  warn: "#6b4e00"
-  warn-wash: "#fff1c2"
-  member-1: "#1b3fd1"
-  member-2: "#d63a22"
-  member-3: "#0d8247"
-  member-4: "#7b47c8"
+  ground: "#f2f2f7"
+  surface: "#ffffff"
+  fill: "#eeeef3"
+  fill-2: "#e5e5ea"
+  ink: "#1c1c1e"
+  ink-2: "#5c5c62"
+  ink-3: "#6c6c70"
+  line: "#e5e5ea"
+  line-2: "#d1d1d6"
+  field: "#c7c7cc"
+  chrome: "rgb(249 249 251 / 0.92)"
+  tomato: "#c93c28"
+  tomato-hover: "#b0331f"
+  tomato-ink: "#ffffff"
+  tomato-wash: "#fbe9e6"
+  tomato-text: "#b3341f"
+  dot-morning: "#e0a100"
+  dot-midday: "#34a37a"
+  dot-evening: "#e5604d"
+  dot-blue: "#4a90d9"
+  dot-purple: "#9b6bd6"
+  dot-orange: "#ef8a3c"
+  ok: "#1f7a4d"
+  ok-wash: "#e3f4ea"
+  danger: "#c4281c"
+  danger-wash: "#fdeceb"
+  warn: "#7a5400"
+  warn-wash: "#fff4d6"
+  focus: "#0a66d8"
+  member-1: "#c93c28"
+  member-2: "#2f6fb7"
+  member-3: "#1f7a4d"
+  member-4: "#7b4cc2"
   member-5: "#b35c00"
   member-6: "#0a7c8c"
   member-7: "#b8336a"
   member-8: "#5b6b00"
 typography:
   display:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 850
-    lineHeight: 1.02
-    letterSpacing: "-0.015em"
-    fontVariation: "'wdth' 118"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "2.125rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
   figure:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
     fontSize: "2.25rem"
-    fontWeight: 900
+    fontWeight: 700
     lineHeight: 1
     fontFeature: "'tnum'"
-    fontVariation: "'wdth' 118"
+  hero:
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "1.6rem"
+    fontWeight: 700
+    lineHeight: 1.15
+  section:
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 700
+    lineHeight: 1.15
   headline:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.2rem"
-    fontWeight: 800
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
     lineHeight: 1.15
-    fontVariation: "'wdth' 108"
   title:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.05rem"
-    fontWeight: 750
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 600
     lineHeight: 1.15
+  item:
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "1.05rem"
+    fontWeight: 600
+    lineHeight: 1.5
   body:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
-  label:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+  small:
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 700
+    fontWeight: 400
     lineHeight: 1.5
-  tag:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.78rem"
-    fontWeight: 800
-    fontFeature: "'tnum'"
-    fontVariation: "'wdth' 108"
+  label:
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.5
+  tab:
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    lineHeight: 1.2
 rounded:
-  xs: "4px"
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
+  xs: "6px"
+  sm: "8px"
+  md: "10px"
+  lg: "14px"
   pill: "999px"
 spacing:
   s1: "4px"
@@ -98,280 +112,283 @@ spacing:
   s6: "24px"
   s7: "32px"
   s8: "40px"
-  tap: "44px"
-  gutter: "16px"
 components:
   button-primary:
-    backgroundColor: "{colors.brand}"
-    textColor: "{colors.shell-ink}"
+    backgroundColor: "{colors.tomato}"
+    textColor: "{colors.tomato-ink}"
     rounded: "{rounded.md}"
     padding: "0 18px"
-    height: "{spacing.tap}"
+    height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.brand-hover}"
-  button-flash:
-    backgroundColor: "{colors.flash}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "0 18px"
-    height: "{spacing.tap}"
-  button-flash-hover:
-    backgroundColor: "{colors.flash-hover}"
+    backgroundColor: "{colors.tomato-hover}"
   button-secondary:
-    backgroundColor: "{colors.carton}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.tomato-wash}"
+    textColor: "{colors.tomato-text}"
     rounded: "{rounded.md}"
     padding: "0 18px"
-    height: "{spacing.tap}"
-  button-secondary-hover:
-    backgroundColor: "{colors.carton-2}"
+    height: "44px"
   button-ghost:
-    textColor: "{colors.brand-text}"
+    backgroundColor: "transparent"
+    textColor: "{colors.tomato-text}"
     rounded: "{rounded.md}"
     padding: "0 18px"
-    height: "{spacing.tap}"
-  button-ghost-hover:
-    backgroundColor: "{colors.brand-wash}"
+    height: "44px"
   button-danger:
-    backgroundColor: "{colors.carton}"
+    backgroundColor: "{colors.danger-wash}"
     textColor: "{colors.danger}"
     rounded: "{rounded.md}"
     padding: "0 18px"
-    height: "{spacing.tap}"
+    height: "44px"
   input:
-    backgroundColor: "{colors.carton}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
+    typography: "{typography.body}"
     rounded: "{rounded.md}"
     padding: "8px 12px"
-    height: "{spacing.tap}"
-  tag:
-    typography: "{typography.tag}"
-    rounded: "{rounded.xs}"
-    padding: "2px 8px"
-    height: "26px"
-  band:
-    typography: "{typography.title}"
-    padding: "8px 16px"
-  chip:
-    backgroundColor: "{colors.carton-2}"
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.xs}"
-    padding: "2px 10px"
-    height: "26px"
-  chip-on:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.carton}"
-  segment:
-    backgroundColor: "{colors.carton-2}"
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.pill}"
-    padding: "0 14px"
-    height: "36px"
-  segment-current:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.carton}"
-  card:
-    backgroundColor: "{colors.carton}"
-    textColor: "{colors.ink}"
+    height: "44px"
+  list:
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.lg}"
-    padding: "16px"
   list-item:
-    backgroundColor: "{colors.carton}"
+    textColor: "{colors.ink}"
     padding: "10px 16px"
     height: "56px"
-  list-item-hover:
-    backgroundColor: "{colors.carton-2}"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.lg}"
+    padding: "16px"
+  tag:
+    backgroundColor: "{colors.fill}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "2px 9px 2px 7px"
+    height: "24px"
+  chip:
+    backgroundColor: "{colors.fill}"
+    textColor: "{colors.ink-2}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "2px 10px"
+    height: "26px"
+  segmented:
+    backgroundColor: "{colors.fill-2}"
+    textColor: "{colors.ink}"
+    rounded: "9px"
+    padding: "2px"
+  segmented-current:
+    backgroundColor: "{colors.surface}"
+    rounded: "7px"
+  aisle-tab:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "0 14px"
+    height: "40px"
+  aisle-tab-current:
+    backgroundColor: "{colors.tomato}"
+    textColor: "{colors.tomato-ink}"
+  tabbar:
+    backgroundColor: "{colors.chrome}"
+    textColor: "{colors.ink-3}"
+    typography: "{typography.tab}"
+    height: "56px"
+  tabbar-current:
+    textColor: "{colors.tomato-text}"
   checkbox:
-    backgroundColor: "{colors.carton}"
-    rounded: "5px"
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.pill}"
     size: "24px"
   checkbox-checked:
-    backgroundColor: "{colors.ink}"
-  nav-rail:
-    backgroundColor: "{colors.shell}"
-    textColor: "{colors.shell-ink}"
-    width: "248px"
-  nav-rail-current:
-    backgroundColor: "{colors.carton}"
-    textColor: "{colors.brand-text}"
-    rounded: "{rounded.md}"
-    height: "{spacing.tap}"
-  tabbar:
-    backgroundColor: "{colors.carton}"
-    textColor: "{colors.ink-3}"
-    height: "60px"
-  tabbar-current:
-    textColor: "{colors.brand-text}"
-  week-day:
-    backgroundColor: "{colors.shelf-deep}"
+    backgroundColor: "{colors.tomato}"
+  slot-meal:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
-    padding: "10px"
-  week-day-today:
-    backgroundColor: "{colors.carton}"
+    padding: "14px 16px"
+  hero:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.hero}"
+    rounded: "{rounded.lg}"
+    padding: "16px 20px 20px"
 ---
 
 # Design System: Meals
 
 ## Overview
 
-**Creative North Star: "The Own-Brand Range"**
+**Creative North Star: "The Kitchen Counter App"**
 
-Meals is a supermarket own-brand range for one household. Every screen is a printed pack: a bold product name set wide and heavy, a flat range colour that tells you which aisle or which meal you are in, and quantities printed like pack weights. The shell is cobalt, the working surfaces are white cartons, and the floor between them is a cool grey shelf. Nothing is decorated; colour and type weight do all the signalling, the way a well-run own-label range does on a shelf edge.
+Meals should feel like an app that came with the phone and lives on the kitchen counter: grouped white lists on a soft grey ground, the platform's own font, large bold titles, and one warm tomato accent that marks what you can press and where you are. The bar is Mela and Paprika. Nothing is dressed up; the food names, the quantities and the times carry the page, and the chrome stays out of the way so a glance in the shop or mid-cooking lands on the right line.
 
-The system is built for a phone held in one hand in a shop aisle, and for a laptop on a Sunday planning the week. Density is balanced (48 to 56px rows), hierarchy comes from width and weight in one typeface rather than from extra families or ornaments, and the one thing that is lifted on any screen is the thing you need now: today's column, the next meal.
+Colour is rationed. Besides the accent, the only colour on a page is a set of small round dots that code meal times (morning, midday, evening) and aisles, always next to a written label, so a dot speeds up scanning but never carries meaning alone. Depth is mostly tonal: white surfaces on grey, with one soft lift reserved for the next meal and today. Light and dark are both first-class; dark mode follows the native pattern of a black ground with charcoal surfaces.
 
-It refuses two looks outright: the cream-notebook serif kitchen (paper textures, serif headings, forest green) that this build replaced, and the grey SaaS dashboard (neutral cards, thin type, blue-grey everything, metric tiles).
+The look replaced two rejected directions: a cream paper notebook, and a loud supermarket own-brand range with a cobalt shell, wide display type and bright packaging colour. Neither returns: no paper textures, no webfonts in heavy or wide cuts, no coloured page bands, no flat-colour blocks used as decoration.
 
 **Key Characteristics:**
-- Cobalt shell: a top band on phones that carries the page title, a full-height rail on desktop.
-- White cartons on cool grey shelves; tonal layering, near-flat shadows.
-- One wide heavy grotesk (Archivo variable, width 62 to 125%) for every role.
-- Six flat range colours that code grocery aisles and meal times, as solid tags and bands only.
-- Ink-bordered square checkboxes, quantities in bold tabular figures.
-- Cobalt for the one primary action; yellow flash for the in-band "add from plan" action.
+- System font stack only, normal weights (400 to 700), large bold page titles.
+- Grouped white lists and cards (14px corners) on a #f2f2f7 ground; black and charcoal in dark mode.
+- One accent, tomato, for primary actions, selection, links and the current tab.
+- Secondary buttons are tinted (accent wash with accent text), never outlined.
+- Round checkboxes and round grocery ticks, filled with the accent when done.
+- Colour beyond the accent appears only as 8px dots for meal times and aisles, and as member avatars.
+- Phone-first: translucent top bar plus a five-tab bar; desktop swaps in a 240px sidebar.
 
 ## Colors
 
-A cool, high-contrast packaging palette: one saturated cobalt for the shell and action, white and blue-grey neutrals, and six flat print colours that only ever mean "aisle" or "meal time".
+A neutral native-app palette (Apple-style greys) with one warm tomato accent and a six-colour dot range used at dot size only.
 
 ### Primary
-- **Cobalt Shell** (#1b3fd1; dark #1c36a8): the top bar, the phone title band, the desktop rail, the signed-out header band. Text on it is white (`shell-ink`) with periwinkle (#cdd6ff, `shell-ink-2`) for secondary lines.
-- **Cobalt Action** (`brand` #1b3fd1, hover #1533ad; dark #7b93ff on #0b1030 ink): primary button fill, focus ring, progress fill, the outline on today's column and the next meal. `brand-text` (#1b3fd1; dark #a5b4ff) is the text-safe variant for links and current nav items; `brand-wash` (#e5eaff; dark #1f2a5c) is the tint behind the next meal row and ghost-button hovers.
+- **Tomato** (#c93c28; dark #ff6a55): primary buttons, checked boxes and ticks, the selected day in the strip, the current aisle tab, the current sidebar row, progress fill, text selection. Hover deepens to #b0331f (dark #ff8371). Ink on tomato is white (dark: #1c1c1e).
+- **Tomato Text** (#b3341f; dark #ff8a78): links, secondary and ghost button labels, the current tab-bar label, "today" date labels, add links. The text-safe version of the accent.
+- **Tomato Wash** (#fbe9e6; dark #3a1d19): the tinted background of secondary buttons, file-picker buttons, the recipe kind badge, and hover on ghost and add controls.
 
 ### Secondary
-- **Flash Yellow** (#ffc928, hover #f2b90c, ink #121521): the "Add ingredients" action on a grocery list, every primary button inside the phone title band, the progress fill on that band, text selection, and the skip link. It is the same value as the yellow range colour; the role decides which it is.
-
-### Tertiary: the range colours
-Six flat print colours, each with a fixed text colour, applied by the `.r1` to `.r6` classes (`.r0` is the neutral "no tag" fallback). They are identical in light and dark mode.
-- **Range Yellow** (#ffc928, ink text): breakfast (04:00 to 10:59).
-- **Range Leaf** (#0d8247, white text): lunch (11:00 to 15:59).
-- **Range Tomato** (#d63a22, white text): dinner and supper (16:00 onward).
-- **Range Sky** (#49b2f2, ink text), **Range Plum** (#7b47c8, white text), **Range Orange** (#ff8c1a, ink text): other food tags and grocery aisles. `Palette` (src/views/mod.rs) builds one map per household: breakfast, lunch and dinner keep their slot colours; aisles (tags on ingredients) take colours next, in name order, sky, plum and orange first and then yellow, green and tomato (an aisle may share a colour with a meal-time tag, never with another aisle); recipe-only tags take what is left; anything past six stays neutral (`r0`). A tag has one colour on every page.
+- **The dot range** (r1 to r6): Morning yellow (#e0a100; dark #ffc233), Midday green (#34a37a; dark #4cc98f), Evening tomato (#e5604d; dark #ff7a66), Blue (#4a90d9; dark #64a8f0), Purple (#9b6bd6; dark #b48cf0), Orange (#ef8a3c; dark #ffa25c). Applied through the `.r1`..`.r6` classes, which set `--rc`; `.r0` falls back to the neutral line colour. `slot()` maps a meal time to r1 (04:00 to 10:59), r2 (11:00 to 15:59) or r3 (otherwise). `Palette` gives breakfast, lunch and dinner tags their slot colour, then hands aisles r4, r5, r6, r1, r2, r3 in name order so no two aisles share a colour; anything past six stays r0.
 
 ### Neutral
-- **Shelf** (#eef0f5; dark #0d1020): the page floor.
-- **Shelf Deep** (#dce0ea; dark #22273d): week-grid day columns and empty-day rows, the grey shelf that today is lifted out of.
-- **Carton** (#ffffff; dark #171b2e): cards, lists, inputs, the phone tab bar.
-- **Carton 2** (#e6e9f1; dark #22273d): hover fills, inactive chips and segments, table heads, editor rows, nested fieldsets.
-- **Ink** (#121521; dark #eef0f8), **Ink 2** (#464b5e; dark #b8bdd2), **Ink 3** (#5f6478; dark #9aa0b8): text in three steps; Ink also fills checked checkboxes, current chips and segments, and step numbers.
-- **Line** (#dde0e9; dark #2a3049) for hairlines between rows, **Line 2** (#c3c7d4; dark #3b4262) for dashed empty states, **Field** (#7d8296; dark #6f7694) for input borders.
-- State pairs: **ok** (#0f7a44 on #dff3e7), **danger** (#b42318 on #fde8e5), **warn** (#6b4e00 on #fff1c2), each with a dark-mode pair.
-- **Member colours** m1 to m8 (#1b3fd1, #d63a22, #0d8247, #7b47c8, #b35c00, #0a7c8c, #b8336a, #5b6b00, lightened in dark mode): avatar fills only.
+- **Ground** (#f2f2f7; dark #000000): the page background behind every grouped list.
+- **Surface** (#ffffff; dark #1c1c1e): lists, cards, fieldsets, inputs, tiles, the hero.
+- **Fill** (#eeeef3; dark #2c2c2e) and **Fill 2** (#e5e5ea; dark #232325): chips, tags, hover rows, segmented-control track, empty slots, nested fieldsets, the desktop sidebar, free days.
+- **Ink** (#1c1c1e; dark #f5f5f7), **Ink 2** (#5c5c62; dark #aeaeb2), **Ink 3** (#6c6c70; dark #98989f): text, secondary text, faint text and inactive tab icons.
+- **Line** (#e5e5ea; dark #38383a) and **Line 2** (#d1d1d6; dark #48484a): row separators, input borders, dashed empty-state borders.
+- **Field** (#c7c7cc; dark #545458): the ring of unchecked checkboxes and ticks.
+- **Chrome** (rgb(249 249 251 / 0.92); dark rgb(22 22 24 / 0.92)): the translucent top bar and tab bar, blurred.
+
+### State
+- **OK** (#1f7a4d on #e3f4ea; dark #5fd394 on #12301f), **Danger** (#c4281c on #fdeceb; dark #ff8a7e on #3a1714), **Warn** (#7a5400 on #fff4d6; dark #ffd66b on #3a2e0a): banners, danger buttons, warm and ok chips, prep review notes.
+- **Focus** (#0a66d8; dark #5ea8ff): the 3px focus outline, deliberately blue so it never reads as the accent.
+
+### People
+- **Members m1 to m8** (#c93c28, #2f6fb7, #1f7a4d, #7b4cc2, #b35c00, #0a7c8c, #b8336a, #5b6b00; dark #ff6a55, #64a8f0, #4cc98f, #b48cf0, #f0a04b, #4cc3d3, #f07aa8, #b7c94c): avatar fills, indexed by the member's colour number.
 
 ### Named Rules
-**The Range Code Rule.** A range colour means an aisle or a meal time and nothing else. It appears only as a solid `.tag`, a solid `.band` heading a group, or a `.dot` inside a filter chip, and a given tag or time wears the same colour on every screen.
+**The One Accent Rule.** Tomato is the only colour that means "press here" or "you are here". A second action colour never appears; destructive actions use the danger pair, not a second accent.
 
-**The Two Fills Rule.** Cobalt fills the one primary action in a region; yellow flash fills the in-band or "add from plan" action. Inside the phone title band every primary button turns yellow, because cobalt on cobalt disappears.
+**The Dot Rule.** Range colours r1 to r6 appear only as small round marks (7 to 10px: `.tag::before`, `.dot`, aisle tabs, aisle heads, week labels) beside a written label. Never as a fill, a text colour, a border or a background.
 
-**The People Are Not Aisles Rule.** Member colours m1 to m8 belong to people's avatars. They never code food, and range colours never mark a person.
+**The People Rule.** Member colours m1 to m8 belong to avatars only; they never code food, times or aisles.
+
+**The Dark Pair Rule.** Every colour token has a value in the `prefers-color-scheme: dark` block. A token without its dark pair is unfinished.
 
 ## Typography
 
-**Display, Body and Label Font:** Archivo (self-hosted variable woff2, weight 100 to 900, width 62 to 125%), falling back to `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. One family at every size; hierarchy is carried by the width axis (`--wide` 118%, `--semi` 108%) and heavy weights (650 to 900), like a product name on a pack. Monospace (`ui-monospace`) appears only for API tokens and code.
+**Font:** the platform's own sans (`-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`), with `ui-monospace, SFMono-Regular, Menlo, monospace` for tokens and code. No webfonts are loaded. Using the system face is the native-app material itself: it makes the app read as something that belongs on the device. `font-synthesis: none` and antialiasing are set on the body.
 
 ### Hierarchy
-- **Display** (850, 2rem rising to 2.5rem at 900px and up, line-height 1.02, -0.015em, width 118%): h1 page titles. Empty-state titles use 1.4rem at the same weight and width; the hero meal name uses 1.6rem.
-- **Figure** (900, 2.25rem, line-height 1, width 118%, tabular): money totals such as grocery total and food cost; the error code uses 3.5rem.
-- **Headline** (800, 1.2rem, line-height 1.15, width 108%): h2 section headings and fieldset legends (legends at 1.05rem).
-- **Title** (750, 1.05rem): h3, meal titles, list titles (700), grocery item names (650). Band headings are 1rem at 850, width 118%, first letter capitalised.
-- **Body** (400, 1rem, line-height 1.5): all running text; inputs stay at 1rem so touch browsers do not zoom.
-- **Label** (700, 0.875rem): field labels, `dl.facts` terms, meta lines (400 to 600), back links.
-- **Tag** (800, 0.78rem, width 108%, tabular): range tags, chips (750), table heads, tab-bar labels.
+- **Display** (700, 2.125rem, rising to 2.25rem from 900px; line-height 1.1; -0.02em): the page title (`h1`) on the grey ground, large-title style.
+- **Figure** (700, 2.25rem, line-height 1, tabular): headline numbers such as the grocery total and recipe cost. Smaller figures (fact tiles, coming-day dates, Today figure cards) use 1.6 to 2rem at the same weight.
+- **Hero** (700, 1.6rem): the next meal's name on Today; the next slot meal on Plan uses 1.5rem.
+- **Section** (700, 1.375rem): aisle heads and other walked section titles; day titles on Plan use 1.5rem.
+- **Headline** (700, 1.25rem): `h2` section headings; slot meal titles.
+- **Title** (600, 1.0625rem): `h3`, card titles, fieldset legends.
+- **Item** (600, 1.05rem): list row titles, meal titles, grocery item names (1.15rem in the aisle walk).
+- **Body** (400, 1rem, line-height 1.5): running text; recipe method steps at 1.05rem / 1.55 with a 70ch measure.
+- **Small** (0.875rem): meta lines, hints, form labels (600), back links.
+- **Label** (600, 0.8125rem): tags, chips, table heads, tile keys.
+- **Tab** (500, 0.6875rem): tab-bar labels under 24px icons.
 
-### Named Rules
-**The Pack Weight Rule.** Quantities are printed like pack weights: 800 weight, width 108%, tabular figures, right-aligned in grocery rows and set in a fixed 84px column in ingredient lists.
+**The Normal Weights Rule.** Weights stay between 400 and 700. Hierarchy comes from size and the ink ramp, not from extra-heavy or wide cuts.
 
-**The One Family Rule.** Every role is Archivo. Hierarchy moves along width and weight, never by adding a second display or serif face.
+**The Tabular Figures Rule.** Quantities, prices, dates and counts use `font-variant-numeric: tabular-nums` (`.num`, tags, price inputs, step counters) so columns line up.
 
 ## Layout
 
-Mobile-first, one content column with a 16px gutter, capped at 1120px (460px for signed-out pages). Spacing runs on a 4px base (`s1` 4px to `s8` 40px); stacks use 12px or 24px gaps, sections sit 32px apart.
+Mobile-first with a 16px gutter (`--gutter`). On phones the page sits under a sticky translucent top bar (52px) with a fixed five-tab bar (Today, Plan, Foods, Grocery, Prep; 56px tabs) and 104px of bottom padding so content clears it; Household, Data and Settings live as icon buttons in the top bar. The back link and page head are ordered first on phones. From 900px the shell becomes a two-column grid: a 240px sidebar on Fill 2 and a main column capped at 1120px with 32px by 40px padding. Signed-out pages use a 460px column.
 
-- **Phones (under 900px):** a sticky 56px cobalt top bar with the brand and three icon links (Household, Data, Settings), then the back link and page head painted in the same cobalt as one band, then the working area on the grey shelf. A fixed white five-tab bar (Today, Plan, Foods, Grocery, Prep) sits at the bottom with safe-area padding; main content reserves 104px for it.
-- **Desktop (900px and up):** a 248px sticky full-height cobalt rail (brand, household name, five primary links, a rule, three secondary links, user and sign-out at the foot), and a white-on-shelf main column padded 36px 44px. The page head puts the wide title left and actions right. The week becomes seven equal columns, each at least 420px tall.
-- **Two-column pages (720px and up):** `.grid-aside` is a fluid column plus a 320px side panel (grocery basket, food facts); `.grid-2` splits forms in half.
-- **Breakpoints in use:** 420px (grocery row tightening), 480px, 560px (form rows, add-item grid), 720px (two columns), 900px (rail and week grid).
-- **Rows:** 56px minimum for list items, meal rows and grocery rows; empty days collapse to a 48px row.
-- **Print:** prep sheets drop the shell, the tab bar, actions and banners, and print black on white.
+Spacing follows a 4px-based scale (4, 8, 12, 16, 20, 24, 32, 40). Sections are separated by 32px; stacks by 12px or 24px; list rows have 10px by 16px padding and a 56px minimum height (64px for walked grocery and food rows).
+
+Breakpoints in use: 420px (tight grocery rows), 560px (form rows go multi-column, coming days go to six), 720px (two-column grids, Plan slots side by side, a 320px aside), 900px (sidebar shell and desktop layouts).
+
+### Layout patterns
+- **The aisle walk** (`.walk`): sticky aisle tabs (pills on phones, scrolling sideways under the top bar), then one section per aisle with a 1.375rem head led by its aisle dot and a count, items as separate rounded rows, and a "Next" link to the following aisle. From 900px it becomes a three-column grid: a 180px aisle index, the list, and a 280px sticky aside.
+- **Tab index grammar** (`.walk-2`): Foods and Settings reuse the aisle tabs as a filter or section index (200px column on desktop); the current tab fills with the accent.
+- **Plan day view**: a seven-day strip in a white tray (selected day filled with the accent, today's number in accent text, meal dots under each date), then the chosen day by breakfast, lunch and dinner slots (three columns from 720px), then the rest of the week as a grouped list with add buttons.
+- **Plan week view**: on phones each day stacks its slots on Fill 2 and an empty day folds to one row of add buttons; from 900px a timetable of slot rows by day columns built with `grid-template-rows: subgrid`, a 92px label column with dotted slot labels, and today lifted out in white.
+- **Today**: the next meal as a lifted hero, then today's meals as a grouped list, coming days as date tiles (three columns, six from 560px; free days on Fill 2), and lists and prep as figure cards.
+- **Recipe page**: a strip of fact tiles (Makes, Prep, Cook), then ingredients beside the method (a 300 to 380px sticky ingredients column from 900px), with further details below.
 
 ## Elevation & Depth
 
-Mostly flat and tonal: grey shelf, white carton, grey shelf-deep. Depth is reserved for the one thing that is "now".
+Mostly flat with tonal layering: white surfaces on the grey ground do the work, and `--raise` is `none`. Separation inside a list is a 1px Line rule. The top bar and tab bar are translucent with `saturate(180%) blur(16px)`.
 
 **Shadow Vocabulary**
-- **Raise** (`0 1px 2px rgb(18 21 33 / 0.06)`; none in dark): a barely-there contact shadow on cards, lists, fieldsets and tables, so cartons sit on the shelf.
-- **Lift** (`0 12px 24px -10px rgb(27 63 209 / 0.45)`; in dark mode a 1px cobalt ring instead): today's week column, today's day list, the hero next-meal card, and the signed-out card. On desktop today's column also rises 6px.
+- **Lift** (`0 6px 18px -8px rgb(0 0 0 / 0.18)`; dark: replaced by a `0 0 0 1px` Line 2 ring): only the Today hero, the next slot meal on Plan and today's column in the week view.
+- **Segment** (`0 1px 3px rgb(0 0 0 / 0.12)`): the current pill in a segmented control.
 
-**The Lifted Today Rule.** Only today and the next meal are lifted. Every other day is a quiet grey shelf; never lift a second item on the same screen.
+**The One Lift Rule.** A lift marks "next" or "today", nothing else. Cards, lists and tiles stay flat.
 
 ## Shapes
 
-Gently squared corners like a printed carton: 4px for tags and chips, 6px for small icon buttons and step numbers, 8px for buttons, inputs, nav items and editor rows, 12px for cards, lists, bands, week columns and empty states. Segmented controls are the one full pill (999px). Avatars are circles.
+Gently rounded, native-app corners: 14px (`--r-lg`) for lists, cards, tiles, slot meals and fieldsets; 10px (`--r`) for buttons, inputs, banners and small tiles; 8px (`--r-sm`) for sidebar rows and step counters; 6px for focus rings. Pills (999px) for tags, chips and phone aisle tabs. Checkboxes, radios, grocery ticks, avatars and every range dot are circles. Empty states and add targets use a 2px dashed Line 2 border. Buttons and cards have no borders.
 
-Borders are structural: 1px hairlines (`line`) on cartons and between rows, 1.5px ink borders on secondary buttons, 1.5px `field` borders on inputs, 2px ink on checkboxes, 2px cobalt outlines on today and the next meal, 2px dashed `line-2` on empty states. A band and the list it heads share one shape: band rounded on top, list rounded on the bottom.
+**The Round Tick Rule.** Anything you tick is a circle that fills with the accent and a white check when done. Square checkboxes do not appear.
 
 ## Components
 
 ### Buttons
-Squared, heavy, ink-bordered; they read like the pull-tab on a pack.
-- **Shape:** 44px tall (36px small, 40px small on coarse pointers), 8px radius, 0 18px padding, 750 weight at width 108%, 0.95rem.
-- **Secondary (default):** white carton fill, 1.5px ink border, ink text; hover Carton 2.
-- **Primary:** cobalt fill and border, white text; hover #1533ad.
-- **Flash:** yellow fill and border, ink text; hover #f2b90c.
-- **Ghost:** no border or fill, `brand-text`; hover `brand-wash`. **Danger:** danger text and border; hover `danger-wash`.
-- **States:** pressed moves down 1px; disabled 45% opacity; while an HTMX request is in flight the submit button drops to 60% opacity. Hover fills are cancelled on `hover: none` devices.
-- **In the phone title band:** secondary buttons go transparent with white border and text; primary and flash both become yellow.
+Soft, tinted and native. 44px tall, 18px side padding, 10px corners, 600 weight at 0.95rem, no border.
+- **Primary** (`.btn-primary`): tomato fill, white text; hover #b0331f. One per view where possible.
+- **Secondary** (`.btn`): tomato wash with tomato text; hover mixes 20% accent into the wash.
+- **Ghost** (`.btn-ghost`): transparent with tomato text; hover shows the wash.
+- **Danger** (`.btn-danger`): danger wash with danger text.
+- **Small** (`.btn-sm`): 36px (40px on coarse pointers), 12px padding, 0.875rem.
+- States: active nudges down 1px; disabled and `aria-disabled` drop to 45% opacity; an in-flight HTMX submit drops to 60% with a progress cursor. Hover tints are cancelled under `hover: none`.
+- **Text link** (`.link`): a button styled as an underlined tomato-text link, for inline actions such as sign out.
 
-### Tags, bands and chips
-- **Tag:** a solid range-coloured block, 26px tall, 4px radius, 2px 8px padding, tag typography, no border. Meal times wear their slot colour.
-- **Band:** the aisle header of a grouped grocery list: a solid range-colour block across the full list width, 12px top corners, heading at 1rem 850 width 118% left, item count at the right, and the list attached beneath it. The neutral "No tag" and "In the basket" groups use `.r0`.
-- **Chip:** small neutral label on Carton 2, 4px radius; current (`.on`) is ink with carton text. Filter chips may carry a 10px range `.dot`. Status chips use the warn and ok washes.
-- **Segmented control:** pills on Carton 2, the current one inked; works as links or radios.
-
-### Cards and lists
-- **Card:** white carton, 1px hairline, 12px radius, 16px padding, Raise shadow.
-- **List:** a single carton with rows split by hairlines; rows are 56px with a bold title, Ink 2 meta line and a right-aligned end value. Linked rows fill Carton 2 on hover and `brand-wash` on press.
+### Lists and cards
+- **Grouped list** (`.list`): a white 14px-cornered block, rows split by 1px Line rules. Rows (`.list-item`) are 56px with title (600), meta (small, Ink 2) and an end value; linked rows fill on hover and flash the wash on press.
+- **Card** (`.card`): a white 14px block with 16px padding; consecutive cards sit 12px apart.
+- **Fieldset**: a white card with its legend floated inside as a 1.0625rem heading; nested fieldsets sit on Fill.
 
 ### Inputs
-- 44px, 1.5px `field` border, 8px radius, 8px 12px padding, 1rem text. Hover darkens the border to Ink 2; focus turns it cobalt with a 3px 28% cobalt halo; invalid turns it danger; disabled and read-only sit on Carton 2. Selects carry a drawn chevron. An empty grocery price field is dashed until filled.
-- **Checkbox:** 24px square, 2px ink border, 5px radius; checked fills ink with a white tick. Radios are the same ring, checked by a 7px border.
+White, 44px tall, 1px Line 2 border, 10px corners, always 1rem text so iOS never zooms. Hover darkens the border to Ink 2; focus switches the border to tomato with a 3px 28% tomato ring; invalid uses the danger border; disabled and readonly sit on Fill. Selects carry a chevron image. Checkboxes and radios are 24px circles with a Field ring; checked boxes fill with tomato and a white tick (dark: ink tick), checked radios show a 7px tomato ring.
+
+### Tags, chips and dots
+- **Tag** (`.tag`): a Fill pill (24px, 0.8125rem, 600) led by an 8px dot in its range colour. Used for meal times and food tags; past meal times use r0.
+- **Chip** (`.chip`): a plain Fill pill for counts and states; warm and ok variants use the state washes.
+- **Dot** (`.dot`): a bare 8px range circle (7px in the strip, 10px in slot names).
 
 ### Navigation
-- **Rail (desktop):** cobalt, 44px links with 12px icon gap at 750 width 108%; hover a 12% white wash; current item is a white carton pill with cobalt text.
-- **Top bar (phones):** cobalt, 44px icon links; current icon sits on a white tile.
-- **Tab bar (phones):** white, five equal 60px tabs with a 22px icon over a tag-size label in Ink 3; current tab turns cobalt with a 4px cobalt marker across the top of the tab.
+- **Tab bar**: five equal tabs, 24px outline icons over 0.6875rem labels, Ink 3 at rest and tomato text when current (icon stroke thickens to 2.3).
+- **Top bar**: brand mark (a 30px tomato square with a white icon) and name on the left, 44px icon buttons on the right; the current one sits on the wash.
+- **Sidebar** (desktop): Fill 2 panel, 36px rows with tomato-text icons; the current row fills with tomato and white text; a rule separates the secondary pages and the footer.
+- **Segmented control** (`.seg`): a Fill 2 track with 32px pills (38px on coarse pointers); the current pill turns white with a small shadow. Works with links or radios.
+- **Aisle tabs** (`.aisle-tab`): 40px white pills with a dot and a count; the current one fills with tomato.
 
 ### Signature components
-- **Grocery row:** a five-column grid (44px tick target, name, quantity, price, more) at 56px. The tick is a 28px ink-bordered square that fills ink when done; done names strike through at 2px in Ink 3.
-- **Meal row:** a 76px time column holding the slot tag, then title and sub line. The next meal sits on `brand-wash` with its title one step up (1.2rem, 850, width 118%).
-- **Hero next meal:** white card with a 2px cobalt border, 12px radius and Lift; meal name at 1.6rem 850 width 118%.
-- **Week grid:** seven shelf-deep columns with 8px-radius white meal cards; today is white, outlined 2px cobalt, lifted and raised 6px on desktop. The next meal card gets a 2px cobalt border and a heavier name. Days with no meals collapse to a single row on phones.
-- **Empty state:** centred on a carton with a 2px dashed `line-2` border, a wide 850 title, one plain line and always one next action.
-- **Banners:** flash messages as 1.5px bordered washes (ok, error, warn), 8px radius, 650 weight.
+- **Grocery item** (`.gi`): a 44px round tick, the name (600, 1.05 to 1.15rem), a bold quantity and an optional price input with a dashed border while empty. Done items fill the tick with tomato and strike the name through in Ink 3.
+- **Today hero** (`.hero`): a lifted white block with a "Up next" line and time tag, the meal name at 1.6rem and a cost line.
+- **Meal row** (`.meal`): a 76px time-tag column then the meal title and sub-line; past meals fade to Ink 2.
+- **Slot meal** (`.slot-meal`): a white 14px block with a 1.25rem title; the next one gets a 2px tomato border and the lift; empty slots offer a dashed add target in tomato text.
+- **Day strip** (`.strip`): seven 64px day cells in a white tray with meal dots.
+- **Fact tile and figure card** (`.fact`, `.fig`, `.coming-day`): white 14px tiles with a 0.8125rem key and a large bold value.
+- **Method steps** (`.steps`): numbered with 28px Ink squares holding the step number in Surface.
+- **Banner** (`.banner`): state wash, state text, 1.5px border at 45% of the state colour, 600 weight.
+- **Empty state** (`.empty`): centred, dashed Line 2 border on Surface, always with a next action.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use range colours only as solid `.tag`, `.band` or `.dot`, assigned through `Palette` (tags) and `slot()` (meal times) so one tag keeps one colour everywhere.
-- **Do** keep breakfast yellow (#ffc928), lunch leaf (#0d8247) and dinner tomato (#d63a22).
-- **Do** give each screen region one cobalt primary button; use yellow flash for the in-band or "add from plan" action.
-- **Do** let the phone title band turn primary buttons yellow and secondary buttons white-outlined.
-- **Do** set quantities and money in bold tabular figures (800 to 900 weight, width 108 to 118%).
-- **Do** build hierarchy from Archivo's width axis and weight alone.
-- **Do** keep every tap target at least 44px (`--tap`) and every input at 1rem or larger on touch.
-- **Do** give every colour token a dark-mode pair in the `prefers-color-scheme: dark` block.
-- **Do** lift only today and the next meal; leave other days on the grey shelf.
-- **Do** make every flow work without JavaScript; HTMX `hx-boost` only enhances.
-- **Do** write copy in sentence case, plain, with no exclamation marks or emoji.
-- **Do** add new CSS at the end of `assets/app.css` under a `/* ---------- <Area> ---------- */` heading, using existing tokens.
+- **Do** use the system font stack in `--font` and weights 400 to 700 only.
+- **Do** put content in white grouped lists and cards (14px corners) on the #f2f2f7 ground, with the dark pair #000 ground and #1c1c1e surfaces.
+- **Do** keep tomato (#c93c28, dark #ff6a55) for primary actions, selection, links and the current tab, and use tomato text (#b3341f) for accent-coloured text.
+- **Do** make secondary actions tinted buttons (tomato wash with tomato text).
+- **Do** mark meal times and aisles with 8px dots next to a written label, getting the class from `slot()` or `Palette`.
+- **Do** keep every target at least 44px (`--tap`) and every input at 16px or larger on touch.
+- **Do** give every new colour token its value in the dark block.
+- **Do** make every flow work without JavaScript; HTMX `hx-boost` only enhances. No inline scripts or `on*=` attributes.
+- **Do** write sentence case, plain copy with no exclamation marks and no emoji.
+- **Do** add new CSS at the end of `assets/app.css` under a `/* ---------- <Area> ---------- */` heading, reusing existing classes first.
+- **Do** reuse the aisle tab grammar for any list that needs a filter or section index.
 
 ### Don't:
-- **Don't** use range colours for buttons, links, borders, backgrounds of whole cards, people or decoration.
-- **Don't** use member colours m1 to m8 for anything but people.
-- **Don't** draw side-stripe bars or coloured left borders on cards, rows or bands; range colour is always a full flat block.
-- **Don't** put eyebrow or kicker labels above headings; the title stands alone and context goes in the line below.
-- **Don't** add a second typeface, a serif, or the cream-paper and forest-green look this build replaced.
-- **Don't** add SaaS dashboard furniture: metric tiles, soft colour gradients, glassy panels, thin grey type.
-- **Don't** put two cobalt primaries in one region, or a cobalt button on the cobalt band.
-- **Don't** use heavy or coloured shadows beyond Raise and Lift.
-- **Don't** use inline scripts or `on*=` attributes (CSP).
+- **Don't** load webfonts or use wide, condensed or extra-heavy cuts.
+- **Don't** use range colours (r1 to r6) as fills, text colours, borders or backgrounds; they are dots only.
+- **Don't** use member colours (m1 to m8) for anything but people.
+- **Don't** introduce a second accent or an outlined secondary button.
+- **Don't** add shadows to ordinary cards or lists; the lift is for the next meal and today only.
+- **Don't** use square checkboxes or ticks.
+- **Don't** bring back the rejected looks: cream paper and notebook textures, the cobalt supermarket shell, coloured page bands, wide display type or packaging-colour blocks.
+- **Don't** let colour carry meaning alone; every dot sits next to its label.
