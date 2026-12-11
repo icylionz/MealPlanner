@@ -27,6 +27,7 @@
   --shelf: #eef0f5;
   --carton: #ffffff;
   --carton-2: #e6e9f1;
+  --shelf-deep: #dce0ea;
   --ink: #121521;
   --ink-2: #464b5e;
   --ink-3: #5f6478;
@@ -103,6 +104,7 @@
     --shelf: #0d1020;
     --carton: #171b2e;
     --carton-2: #22273d;
+    --shelf-deep: #22273d;
     --ink: #eef0f8;
     --ink-2: #b8bdd2;
     --ink-3: #9aa0b8;
@@ -422,8 +424,8 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
   .with-nav .main > .page-head .muted { color: var(--shell-ink-2); }
   .with-nav .main > .page-head .btn { border-color: var(--shell-ink); background: transparent; color: var(--shell-ink); }
   .with-nav .main > .page-head .btn:hover { background: var(--shell-hover); }
-  .with-nav .main > .page-head .btn-primary { background: var(--flash); border-color: var(--flash); color: var(--flash-ink); }
-  .with-nav .main > .page-head .btn-primary:hover { background: var(--flash-hover); }
+  .with-nav .main > .page-head :is(.btn-primary, .btn-flash) { background: var(--flash); border-color: var(--flash); color: var(--flash-ink); }
+  .with-nav .main > .page-head :is(.btn-primary, .btn-flash):hover { background: var(--flash-hover); }
   .with-nav .main > .page-head :focus-visible { outline-color: var(--shell-ink); }
 }
 
@@ -512,8 +514,8 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 /* The next meal: one size step up, outlined and lifted. */
 .hero { display: block; margin-bottom: var(--s4); padding: var(--s4) var(--s5) var(--s5); border: 2px solid var(--brand); border-radius: var(--r-lg); background: var(--carton); color: var(--ink); text-decoration: none; box-shadow: var(--lift); transition: transform var(--dur) var(--ease); }
 .hero:hover { transform: translateY(-1px); }
-.hero-when { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); font-size: var(--t-small); font-weight: 800; color: var(--brand-text); }
-.hero h2 { font-size: 1.6rem; font-weight: 850; font-stretch: var(--wide); margin: 0 0 4px; overflow-wrap: anywhere; }
+.hero .hero-when { display: flex; align-items: center; flex-wrap: wrap; gap: 4px var(--s2); margin: 0; font-size: var(--t-small); font-weight: 700; color: var(--ink-2); }
+.hero h2 { font-size: 1.6rem; font-weight: 850; font-stretch: var(--wide); margin: 0 0 var(--s2); overflow-wrap: anywhere; }
 .hero p { margin: 0; color: var(--ink-2); }
 .hero .hero-cost { margin-top: 4px; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .today-done { font-weight: 650; }
@@ -543,7 +545,7 @@ body.bare .main { max-width: 460px; padding-top: 48px; }
 .plan-empty a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 700; }
 /* Week grid: seven grey shelves, today's lifted out in white. */
 .week { display: grid; gap: var(--s3); }
-.week-day { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r-lg); background: var(--carton-2); transition: transform var(--dur) var(--ease); }
+.week-day { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--r-lg); background: var(--shelf-deep); transition: transform var(--dur) var(--ease); }
 .week-day h3 { display: flex; justify-content: space-between; gap: 4px; margin: 0 2px 4px; font-size: var(--t-small); font-weight: 800; }
 .week-day h3 .num { color: var(--ink-2); font-weight: 700; }
 .week-day.is-today { background: var(--carton); outline: 2px solid var(--brand); box-shadow: var(--lift); }
@@ -640,3 +642,28 @@ body.bare::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 
 
 /* ---------- Data ---------- */
 .data-notes { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* ---------- Finish fixes ---------- */
+/* Today's next meal, one size step up wherever it appears. */
+.meal.is-next { background: var(--brand-wash); }
+.meal.is-next .meal-title { font-size: 1.2rem; font-weight: 850; font-stretch: var(--wide); }
+.week-meal.is-next { border: 2px solid var(--brand); }
+.week-meal.is-next b { font-size: 1.05rem; font-weight: 850; font-stretch: var(--semi); }
+/* An empty day is one short row: date, "Nothing planned", add. */
+.day-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s3); min-height: 48px; padding: 0 var(--s4); border-radius: var(--r-lg); background: var(--shelf-deep); }
+.day-empty h2 { font-size: var(--t-small); margin: 0; min-width: 0; }
+.day-empty .muted { font-size: var(--t-small); }
+@media (max-width: 479px) { .day-empty .muted { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+.day-empty a { display: inline-flex; align-items: center; min-height: var(--tap); margin-left: auto; font-weight: 750; font-size: var(--t-small); }
+.day-group:has(.day-empty) { margin-top: var(--s2); }
+.day-group.is-today .day-empty { background: var(--carton); outline: 2px solid var(--brand); }
+@media (max-width: 899px) {
+  .week-day:not(:has(.week-meal)) { flex-direction: row; align-items: center; justify-content: space-between; min-height: 48px; padding: 2px 10px; }
+  .week-day:not(:has(.week-meal)) h3 { margin: 0; gap: var(--s3); }
+  .week-day:not(:has(.week-meal)) .week-add { margin: 0; }
+  .week { gap: var(--s2); }
+}
+/* Desktop grocery: how much is left leads the side panel. */
+.basket-card { display: none; }
+.basket-card .of { font-size: 1.1rem; font-weight: 750; color: var(--ink-2); }
+@media (min-width: 720px) { .basket-card { display: block; } }

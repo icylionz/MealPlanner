@@ -70,11 +70,37 @@ pub fn back(ctx: &Ctx, href: &str, label: &str) -> Markup {
 /// aisle keeps its colour everywhere. Untagged is "r0".
 pub fn range(tag: &str) -> &'static str {
     const R: [&str; 6] = ["r1", "r2", "r3", "r4", "r5", "r6"];
-    if tag.trim().is_empty() {
-        return "r0";
+    let t = tag.trim().to_lowercase();
+    // Meal-time tags wear their slot's colour.
+    match t.as_str() {
+        "" => return "r0",
+        "breakfast" => return "r1",
+        "lunch" => return "r2",
+        "dinner" | "supper" => return "r3",
+        _ => {}
     }
-    let h = tag.trim().to_lowercase().bytes().fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
+    let h = t.bytes().fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
     R[h as usize % R.len()]
+}
+
+/// Range colours for tags shown together (like a list's aisle bands): each
+/// tag keeps its own colour unless an earlier tag on screen already took it,
+/// then it moves to the next free one, so neighbouring bands never match.
+pub fn ranges<'a>(tags: impl IntoIterator<Item = &'a str>) -> Vec<&'static str> {
+    const R: [&str; 6] = ["r1", "r2", "r3", "r4", "r5", "r6"];
+    let mut used: Vec<&'static str> = vec![];
+    tags.into_iter()
+        .map(|t| {
+            let own = range(t);
+            if own == "r0" {
+                return own;
+            }
+            let start = R.iter().position(|r| *r == own).unwrap_or(0);
+            let pick = (0..R.len()).map(|i| R[(start + i) % R.len()]).find(|r| !used.contains(r)).unwrap_or(own);
+            used.push(pick);
+            pick
+        })
+        .collect()
 }
 
 /// The range colour for a meal time: mornings yellow, middays green, evenings tomato.
@@ -171,5 +197,12 @@ mod tests {
         assert_eq!(slot("12:30"), "r2");
         assert_eq!(slot("18:30"), "r3");
         assert_eq!(slot("01:00"), "r3");
+        assert_eq!(range("Breakfast"), slot("07:30"));
+        assert_eq!(range("dinner"), slot("18:30"));
+        let r = ranges(["a", "b", "c", "d", "e", "f"]);
+        let mut u = r.clone();
+        u.sort();
+        u.dedup();
+        assert_eq!(u.len(), 6);
     }
 }

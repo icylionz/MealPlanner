@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 use serde::Deserialize;
 
-use super::{back, button_form, empty, error_banner, icons, money, page_header, page_header_with, post_form, qty, range, short_date};
+use super::{back, button_form, empty, error_banner, icons, money, page_header, page_header_with, post_form, qty, ranges, short_date};
 use crate::core::grocery::{ItemView, ListView, needs_review};
 use crate::store::grocery::{Item, ListSummary, Meal};
 use crate::units;
@@ -164,7 +164,7 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
         (back(ctx, "/grocery", "Grocery"))
         (page_header_with(&v.list.name, Some(&checked_text(done, total)), progress(done, total), html! {
             @if owner {
-                a class="btn btn-primary" href=(ctx.path(&format!("/grocery/generate?list={id}"))) { (icons::plus()) "Add ingredients" }
+                a class="btn btn-flash" href=(ctx.path(&format!("/grocery/generate?list={id}"))) { (icons::plus()) "Add ingredients" }
             }
         }))
         (error_banner(error))
@@ -175,7 +175,7 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
                         input type="text" name="name" placeholder="Add an item" aria-label="Item name" required;
                         input type="text" name="amount" inputmode="decimal" placeholder="Amount" aria-label="Amount";
                         input type="text" name="unit" placeholder="Unit" aria-label="Unit";
-                        button class="btn" type="submit" { "Add" }
+                        button class="btn btn-primary" type="submit" { "Add" }
                     }))
                 }
                 @if total == 0 {
@@ -195,10 +195,12 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
                 }
                 @if !v.open.is_empty() {
                     @if grouped {
+                        @let groups = by_tag(v);
+                        @let colours = ranges(groups.iter().map(|(t, _)| *t));
                         div class="stack" {
-                            @for (tag, items) in by_tag(v) {
+                            @for ((tag, items), colour) in groups.iter().zip(colours) {
                                 section {
-                                    div class=(format!("band {}", range(tag))) {
+                                    div class=(format!("band {colour}")) {
                                         h2 { @if tag.is_empty() { "No tag" } @else { (tag) } }
                                         span class="count num" { (items.len()) " left" }
                                     }
@@ -224,6 +226,13 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
                 }
             }
             aside class="stack-lg grocery-aside" {
+                @if total > 0 {
+                    section class="card basket-card" {
+                        h2 { "In the basket" }
+                        p class="grocery-total num" { (done) span class="of" { " of " (total) } }
+                        (progress(done, total))
+                    }
+                }
                 @if cost > 0.0 {
                     section class="card" {
                         h2 { "Spent so far" }

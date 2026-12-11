@@ -94,8 +94,11 @@ async fn plan(ctx: Ctx, Query(q): Query<PlanQuery>) -> HResult {
         planner::range(db, hh, start, start + TimeDelta::days(6)),
         Catalog::load(db, hh)
     )?;
+    let now = now_time(ctx.app.cfg.timezone).format("%H:%M").to_string();
+    let next = meals.iter().find(|m| m.date == today && m.time >= now).map(|m| m.id);
     let page = v::PlanPage {
         week: q.view == "week",
+        next,
         selected,
         start,
         today,
