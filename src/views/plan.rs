@@ -247,7 +247,7 @@ pub fn plan(ctx: &Ctx, p: &PlanPage) -> Markup {
                     section class=(if *d == p.today { "week-day is-today" } else { "week-day" }) aria-label=(long_date(*d, p.today)) {
                         h3 { span { (d.format("%a")) @if *d == p.today { span class="week-today" { " · Today" } } } span class="num" { (d.format("%-d %b")) } }
                         @for m in meals {
-                            a class="week-meal" href=(ctx.path(&format!("/meals/{}", m.id))) {
+                            a class="week-meal" href=(ctx.path(&format!("/meals/{}", m.id))) title=(m.name(p.cat)) {
                                 span class=(format!("tag {}", slot(&m.time))) { (clock(&m.time)) }
                                 b { (m.name(p.cat)) }
                             }
