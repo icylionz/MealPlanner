@@ -32,21 +32,20 @@ pub fn page(ctx: &Ctx) -> Markup {
         div class="sg" {
             (block("Colour", html! {
                 div class="sg-swatches" {
-                    (swatch("Shell", "--shell", "--shell-ink"))
-                    (swatch("Brand", "--brand", "--brand-ink"))
-                    (swatch("Flash", "--flash", "--flash-ink"))
-                    (swatch("Shelf", "--shelf", "--ink"))
-                    (swatch("Carton", "--carton", "--ink"))
-                    (swatch("Carton 2", "--carton-2", "--ink"))
-                    (swatch("Ink", "--ink", "--carton"))
-                    (swatch("Ink 2", "--ink-2", "--carton"))
+                    (swatch("Accent", "--accent", "--accent-ink"))
+                    (swatch("Accent wash", "--accent-wash", "--accent-text"))
+                    (swatch("Background", "--bg", "--ink"))
+                    (swatch("Surface", "--surface", "--ink"))
+                    (swatch("Fill", "--fill", "--ink"))
+                    (swatch("Ink", "--ink", "--surface"))
+                    (swatch("Ink 2", "--ink-2", "--surface"))
                     (swatch("Ok", "--ok-wash", "--ok"))
                     (swatch("Danger", "--danger-wash", "--danger"))
                     (swatch("Warn", "--warn-wash", "--warn"))
                 }
-                h3 { "Ranges" }
+                h3 { "Meal times and aisles" }
                 div class="cluster" {
-                    @for (r, name) in [("r1", "Yellow"), ("r2", "Green"), ("r3", "Tomato"), ("r4", "Sky"), ("r5", "Plum"), ("r6", "Orange"), ("r0", "No tag")] {
+                    @for (r, name) in [("r1", "Breakfast"), ("r2", "Lunch"), ("r3", "Dinner"), ("r4", "Blue"), ("r5", "Purple"), ("r6", "Orange"), ("r0", "No tag")] {
                         span class=(format!("tag {r}")) { (name) }
                     }
                 }
@@ -60,10 +59,10 @@ pub fn page(ctx: &Ctx) -> Markup {
                     h1 { "Display, the page title" }
                     h2 { "Heading, a section" }
                     h3 { "Subheading, a card" }
-                    p { "Body text sits at 16 pixels with a line height of one and a half, wide enough to read in a shop aisle." }
+                    p { "Body text uses the system font at 16 pixels with a line height of one and a half." }
                     p class="small muted" { "Small, secondary text for meta lines." }
                     p class="hint" { "Hint text under a field." }
-                    p { span class="sg-qty num" { "400 g" } " quantities read like pack weights." }
+                    p { span class="sg-qty num" { "400 g" } " quantities are set in semibold figures that line up." }
                     p { a href="#type" { "A text link" } " and " button class="link" type="button" { "a link button" } "." }
                 }
             }))
@@ -71,7 +70,7 @@ pub fn page(ctx: &Ctx) -> Markup {
                 div class="stack" {
                     div class="cluster" {
                         button class="btn btn-primary" type="button" { "Save meal" }
-                        button class="btn btn-flash" type="button" { (icons::plus()) "Add ingredients" }
+                        button class="btn" type="button" { (icons::plus()) "Add ingredients" }
                         button class="btn" type="button" { "Cancel" }
                         button class="btn btn-ghost" type="button" { "Today" }
                         button class="btn btn-danger" type="button" { "Delete list" }
@@ -150,11 +149,11 @@ pub fn page(ctx: &Ctx) -> Markup {
                     div class="progress" role="progressbar" aria-label="All" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" { span style="width: 100%" {} }
                 }
             }))
-            (block("Aisle bands", html! {
+            (block("Aisles", html! {
                 div class="stack" {
                     @for (tag, items) in [("Produce", ["Onion", "Garlic cloves"]), ("Dairy", ["Milk", "Feta"]), ("", ["Dish soap", "Foil"])] {
                         section {
-                            div class=(format!("band {}", palette.get(tag))) {
+                            div class=(format!("aisle-head {}", palette.get(tag))) {
                                 h3 { @if tag.is_empty() { "No tag" } @else { (tag) } }
                                 span class="count" { (items.len()) " left" }
                             }

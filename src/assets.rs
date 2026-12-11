@@ -7,7 +7,7 @@ use axum::response::{IntoResponse, Response};
 use crate::web::AppState;
 
 /// Cache-busting token for asset URLs: a hash of every embedded file, so any
-/// change to the stylesheet, script or fonts gives browsers and the service
+/// change to the stylesheet, script or icons gives browsers and the service
 /// worker a new URL and a new cache.
 pub static VERSION: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
     let h = FILES.iter().flat_map(|(name, _, body)| name.bytes().chain(body.iter().copied())).fold(0xcbf29ce484222325u64, |h, b| {
@@ -23,8 +23,6 @@ const FILES: &[(&str, &str, &[u8])] = &[
     ("icon.svg", "image/svg+xml", include_bytes!("../assets/icon.svg")),
     ("icon-192.png", "image/png", include_bytes!("../assets/icon-192.png")),
     ("icon-512.png", "image/png", include_bytes!("../assets/icon-512.png")),
-    ("fonts/archivo-latin.woff2", "font/woff2", include_bytes!("../assets/fonts/archivo-latin.woff2")),
-    ("fonts/archivo-latin-ext.woff2", "font/woff2", include_bytes!("../assets/fonts/archivo-latin-ext.woff2")),
 ];
 
 pub async fn serve(Path(path): Path<String>) -> Response {
@@ -44,8 +42,8 @@ pub async fn manifest(State(app): State<AppState>) -> Response {
         "start_url": format!("{base}/today"),
         "scope": format!("{base}/"),
         "display": "standalone",
-        "background_color": "#eef0f5",
-        "theme_color": "#1b3fd1",
+        "background_color": "#f2f2f7",
+        "theme_color": "#c93c28",
         "icons": [
             {"src": format!("{base}/static/icon-192.png"), "sizes": "192x192", "type": "image/png"},
             {"src": format!("{base}/static/icon-512.png"), "sizes": "512x512", "type": "image/png"},

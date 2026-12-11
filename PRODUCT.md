@@ -52,8 +52,11 @@ Server-rendered, works without JavaScript, and exposes the same actions to AI as
 
 ## Brand Commitments
 
-- Current name "Meals"; nothing about the name or the look is fixed. The earlier "Household"
-  design system and the current "Kitchen Notebook" look are not binding.
+- Current name "Meals"; the name is not fixed.
+- Look (confirmed 2026-12-11 after trying and rejecting a cream notebook look and a bold
+  supermarket own-brand look): sit alongside native recipe apps like Mela and Paprika. Calm
+  and homely, not commercial or loud; system font at normal weights; light and dark both;
+  colour used sparingly (one accent, small coded marks for meal times and aisles).
 - Voice: sentence case, plain, no exclamation marks, no emoji.
 - Personality: warm and homely (food and family, not enterprise software) but fast and sharp
   (few taps, dense where it helps, no decoration that slows a task).

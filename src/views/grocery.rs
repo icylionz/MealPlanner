@@ -170,7 +170,7 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, palette: &Palette, error: Op
         (back(ctx, "/grocery", "Grocery"))
         (page_header_with(&v.list.name, Some(&checked_text(done, total)), progress(done, total), html! {
             @if owner {
-                a class="btn btn-flash" href=(ctx.path(&format!("/grocery/generate?list={id}"))) { (icons::plus()) "Add ingredients" }
+                a class="btn" href=(ctx.path(&format!("/grocery/generate?list={id}"))) { (icons::plus()) "Add ingredients" }
             }
         }))
         (error_banner(error))

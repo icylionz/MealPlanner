@@ -36,11 +36,10 @@ fn head(base: &str, title: &str) -> Markup {
         head {
             meta charset="utf-8";
             meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover";
-            meta name="theme-color" content="#1b3fd1" media="(prefers-color-scheme: light)";
-            meta name="theme-color" content="#1c36a8" media="(prefers-color-scheme: dark)";
+            meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)";
+            meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)";
             meta name="htmx-config" content=r#"{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}"#;
             title { (title) " · Meals" }
-            link rel="preload" href=(format!("{base}/static/fonts/archivo-latin.woff2")) as="font" type="font/woff2" crossorigin;
             link rel="stylesheet" href=(format!("{base}/static/app.css?v={}", *crate::assets::VERSION));
             link rel="manifest" href=(format!("{base}/manifest.webmanifest"));
             link rel="icon" href=(format!("{base}/static/icon.svg")) type="image/svg+xml";
