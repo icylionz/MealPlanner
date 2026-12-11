@@ -226,34 +226,34 @@ pub fn plan(ctx: &Ctx, p: &PlanPage) -> Markup {
             }
         }))
         div class="date-nav" {
-            div class="arrows" {
-                a class="btn btn-sm" href=(link(view, p.selected - TimeDelta::days(7))) aria-label="Previous week" { (icons::chevron_left()) }
-                a class="btn btn-sm" href=(link(view, p.selected + TimeDelta::days(7))) aria-label="Next week" { (icons::chevron_right()) }
-                a class="btn btn-sm btn-ghost" href=(link(view, p.today)) { "Today" }
-            }
-            form method="get" action=(ctx.path("/plan")) class="cluster" {
-                input type="hidden" name="view" value=(view);
-                input type="date" name="date" value=(iso(p.selected)) aria-label="Go to date" class="plan-jump";
-                button class="btn btn-sm" type="submit" { "Go" }
-            }
             nav class="seg" aria-label="Layout" {
                 a href=(link("day", p.selected)) aria-current=[(!p.week).then_some("page")] { "Day list" }
                 a href=(link("week", p.selected)) aria-current=[p.week.then_some("page")] { "Week grid" }
+            }
+            div class="arrows" {
+                a class="btn btn-sm" href=(link(view, p.selected - TimeDelta::days(7))) aria-label="Previous week" { (icons::chevron_left()) }
+                a class="btn btn-sm btn-ghost" href=(link(view, p.today)) { "Today" }
+                a class="btn btn-sm" href=(link(view, p.selected + TimeDelta::days(7))) aria-label="Next week" { (icons::chevron_right()) }
+            }
+            form method="get" action=(ctx.path("/plan")) class="plan-jump-form" {
+                input type="hidden" name="view" value=(view);
+                input type="date" name="date" value=(iso(p.selected)) aria-label="Go to date" class="plan-jump";
+                button class="btn btn-sm" type="submit" { "Go" }
             }
         }
         @if p.week {
             div class="week" {
                 @for (d, meals) in &days {
                     section class=(if *d == p.today { "week-day is-today" } else { "week-day" }) aria-label=(long_date(*d, p.today)) {
-                        h3 { span { (d.format("%a")) } span class="num" { (d.format("%-d %b")) } }
+                        h3 { span { (d.format("%a")) @if *d == p.today { span class="week-today" { " · Today" } } } span class="num" { (d.format("%-d %b")) } }
                         @for m in meals {
                             a class="week-meal" href=(ctx.path(&format!("/meals/{}", m.id))) {
-                                span class="num" { (clock(&m.time)) }
+                                span class=(format!("tag {}", slot(&m.time))) { (clock(&m.time)) }
                                 b { (m.name(p.cat)) }
                             }
                         }
                         @if ctx.owner() {
-                            a class="week-add" href=(new_meal(ctx, *d)) { "+ Add" span class="sr-only" { " a meal on " (long_date(*d, p.today)) } }
+                            a class="week-add" href=(new_meal(ctx, *d)) { (icons::plus()) "Add" span class="sr-only" { " a meal on " (long_date(*d, p.today)) } }
                         } @else if meals.is_empty() {
                             span class="week-add" { "Nothing planned" }
                         }
