@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 use serde::Deserialize;
 
-use super::{back, button_form, empty, error_banner, icons, money, page_header, page_header_with, post_form, qty, ranges, short_date};
+use super::{back, button_form, empty, error_banner, icons, money, page_header, page_header_with, post_form, qty, short_date, Palette};
 use crate::core::grocery::{ItemView, ListView, needs_review};
 use crate::store::grocery::{Item, ListSummary, Meal};
 use crate::units;
@@ -155,7 +155,7 @@ fn by_tag(v: &ListView) -> Vec<(&str, Vec<&Item>)> {
     groups
 }
 
-pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Markup {
+pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, palette: &Palette, error: Option<&str>) -> Markup {
     let owner = ctx.owner();
     let (done, total) = (v.done.len(), v.open.len() + v.done.len());
     let cost: f64 = v.open.iter().chain(&v.done).filter_map(|i| i.cost).sum();
@@ -195,12 +195,10 @@ pub fn list(ctx: &Ctx, v: &ListView, grouped: bool, error: Option<&str>) -> Mark
                 }
                 @if !v.open.is_empty() {
                     @if grouped {
-                        @let groups = by_tag(v);
-                        @let colours = ranges(groups.iter().map(|(t, _)| *t));
                         div class="stack" {
-                            @for ((tag, items), colour) in groups.iter().zip(colours) {
+                            @for (tag, items) in by_tag(v) {
                                 section {
-                                    div class=(format!("band {colour}")) {
+                                    div class=(format!("band {}", palette.get(tag))) {
                                         h2 { @if tag.is_empty() { "No tag" } @else { (tag) } }
                                         span class="count num" { (items.len()) " left" }
                                     }

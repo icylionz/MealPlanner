@@ -577,6 +577,7 @@ span.week-add { color: var(--ink-3); font-weight: 600; }
 .food-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 40%; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--rc); flex: none; }
 .chip.on .dot { outline: 1.5px solid var(--carton); }
+.dot.r0 { display: none; }
 a.tag:hover { filter: brightness(0.92); }
 .food-desc { font-size: 1.1rem; white-space: pre-line; margin: 0; max-width: 65ch; }
 input.food-scale { width: 5.5em; min-height: 36px; padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -666,4 +667,4 @@ body.bare::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 
 /* Desktop grocery: how much is left leads the side panel. */
 .basket-card { display: none; }
 .basket-card .of { font-size: 1.1rem; font-weight: 750; color: var(--ink-2); }
-@media (min-width: 720px) { .basket-card { display: block; } }
+@media (min-width: 720px) { .basket-card { display: block; } .page-head:has(~ .grid-aside .basket-card) .progress { display: none; } }

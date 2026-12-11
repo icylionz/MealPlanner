@@ -66,41 +66,38 @@ pub fn back(ctx: &Ctx, href: &str, label: &str) -> Markup {
     html! { p class="back" { a href=(ctx.path(href)) { (icons::chevron_left()) (label) } } }
 }
 
-/// The range colour class ("r1".."r6") for a tag, stable across pages so an
-/// aisle keeps its colour everywhere. Untagged is "r0".
-pub fn range(tag: &str) -> &'static str {
-    const R: [&str; 6] = ["r1", "r2", "r3", "r4", "r5", "r6"];
-    let t = tag.trim().to_lowercase();
-    // Meal-time tags wear their slot's colour.
-    match t.as_str() {
-        "" => return "r0",
-        "breakfast" => return "r1",
-        "lunch" => return "r2",
-        "dinner" | "supper" => return "r3",
-        _ => {}
-    }
-    let h = t.bytes().fold(2166136261u32, |h, b| (h ^ b as u32).wrapping_mul(16777619));
-    R[h as usize % R.len()]
-}
+/// The household's tag colours. Each tag gets one range colour ("r1".."r6")
+/// that it keeps on every page: breakfast, lunch and dinner wear their meal
+/// slot's colour, other tags take the free colours in name order, and tags
+/// beyond the six colours stay neutral ("r0").
+#[derive(Default)]
+pub struct Palette(std::collections::HashMap<String, &'static str>);
 
-/// Range colours for tags shown together (like a list's aisle bands): each
-/// tag keeps its own colour unless an earlier tag on screen already took it,
-/// then it moves to the next free one, so neighbouring bands never match.
-pub fn ranges<'a>(tags: impl IntoIterator<Item = &'a str>) -> Vec<&'static str> {
-    const R: [&str; 6] = ["r1", "r2", "r3", "r4", "r5", "r6"];
-    let mut used: Vec<&'static str> = vec![];
-    tags.into_iter()
-        .map(|t| {
-            let own = range(t);
-            if own == "r0" {
-                return own;
+impl Palette {
+    pub fn new<S: AsRef<str>>(tags: impl IntoIterator<Item = S>) -> Self {
+        let mut names: Vec<String> =
+            tags.into_iter().map(|t| t.as_ref().trim().to_lowercase()).filter(|t| !t.is_empty()).collect();
+        names.sort();
+        names.dedup();
+        let mut map = std::collections::HashMap::new();
+        for (name, r) in [("breakfast", "r1"), ("lunch", "r2"), ("dinner", "r3")] {
+            if names.iter().any(|n| n == name) {
+                map.insert(name.to_string(), r);
             }
-            let start = R.iter().position(|r| *r == own).unwrap_or(0);
-            let pick = (0..R.len()).map(|i| R[(start + i) % R.len()]).find(|r| !used.contains(r)).unwrap_or(own);
-            used.push(pick);
-            pick
-        })
-        .collect()
+        }
+        let taken: Vec<&str> = map.values().copied().collect();
+        let mut free = ["r4", "r5", "r6", "r1", "r2", "r3"].into_iter().filter(|r| !taken.contains(r));
+        for n in names {
+            if !map.contains_key(&n) {
+                map.insert(n, free.next().unwrap_or("r0"));
+            }
+        }
+        Palette(map)
+    }
+
+    pub fn get(&self, tag: &str) -> &'static str {
+        self.0.get(&tag.trim().to_lowercase()).copied().unwrap_or("r0")
+    }
 }
 
 /// The range colour for a meal time: mornings yellow, middays green, evenings tomato.
@@ -191,18 +188,17 @@ mod tests {
 
     #[test]
     fn colours_are_stable() {
-        assert_eq!(range("Dairy"), range(" dairy "));
-        assert_eq!(range(""), "r0");
+        let p = Palette::new(["Dairy", "dinner", "produce", "Breakfast"]);
+        assert_eq!(p.get(" dairy "), "r4");
+        assert_eq!(p.get("Produce"), "r5");
+        assert_eq!(p.get("breakfast"), slot("07:30"));
+        assert_eq!(p.get("dinner"), slot("18:30"));
+        assert_eq!(p.get(""), "r0");
+        assert_eq!(p.get("unknown"), "r0");
         assert_eq!(slot("07:30"), "r1");
         assert_eq!(slot("12:30"), "r2");
         assert_eq!(slot("18:30"), "r3");
         assert_eq!(slot("01:00"), "r3");
-        assert_eq!(range("Breakfast"), slot("07:30"));
-        assert_eq!(range("dinner"), slot("18:30"));
-        let r = ranges(["a", "b", "c", "d", "e", "f"]);
-        let mut u = r.clone();
-        u.sort();
-        u.dedup();
-        assert_eq!(u.len(), 6);
+        assert_eq!(Palette::new(["a", "b", "c", "d", "e", "f", "g"]).get("g"), "r0");
     }
 }

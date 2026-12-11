@@ -133,7 +133,7 @@ pub fn today(
                 p class="muted today-done" { "That's everything for today." }
             }
             ul class="list" aria-label="Today's meals" {
-                @for (m, w) in meals { (meal_row(ctx, m, cat, *w == When::Past, *w == When::Next)) }
+                @for (m, w) in meals { (meal_row(ctx, m, cat, *w == When::Past, false)) }
             }
         }
         section class="section" {

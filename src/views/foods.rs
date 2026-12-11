@@ -3,7 +3,7 @@
 use maud::{Markup, html};
 use uuid::Uuid;
 
-use super::{back, button_form, empty, error_banner, icons, money, page_header, post_form, qty, range};
+use super::{back, button_form, empty, error_banner, icons, money, page_header, post_form, qty, Palette};
 use crate::core::catalog::{Catalog, Cost, Estimate, Filter, Food, Line};
 use crate::units;
 use crate::web::Ctx;
@@ -38,6 +38,7 @@ fn meta(f: &Food) -> String {
 
 pub struct ListPage<'a> {
     pub filter: &'a Filter,
+    pub palette: &'a Palette,
     pub foods: &'a [&'a Food],
     pub tags: Vec<String>,
     pub total: usize,
@@ -77,7 +78,7 @@ pub fn list(ctx: &Ctx, d: &ListPage) -> Markup {
                         @if *t == f.tag {
                             a class="chip on" aria-current="true" href=(page_link(&f.kind, "", 1)) title="Clear tag" { (t) " ×" }
                         } @else {
-                            a class="chip" href=(page_link(&f.kind, t, 1)) { span class=(format!("dot {}", range(t))) {} (t) }
+                            a class="chip" href=(page_link(&f.kind, t, 1)) { span class=(format!("dot {}", d.palette.get(t))) {} (t) }
                         }
                     }
                 }
@@ -101,7 +102,7 @@ pub fn list(ctx: &Ctx, d: &ListPage) -> Markup {
                                 span class="title" { (food.name) }
                                 span class="meta" { (meta(food)) }
                             }
-                            span class="food-tags" { @for t in food.tags.iter().take(2) { span class=(format!("tag {}", range(t))) { (t) } } }
+                            span class="food-tags" { @for t in food.tags.iter().take(2) { span class=(format!("tag {}", d.palette.get(t))) { (t) } } }
                             (icons::chevron_right())
                         }
                     }
@@ -120,6 +121,7 @@ pub fn list(ctx: &Ctx, d: &ListPage) -> Markup {
 
 pub struct Detail<'a> {
     pub food: &'a Food,
+    pub palette: &'a Palette,
     pub servings: f64,
     pub lines: Vec<Line>,
     pub steps: Vec<String>,
@@ -160,7 +162,7 @@ pub fn detail(ctx: &Ctx, d: &Detail) -> Markup {
                         @if !f.description.is_empty() { p class="food-desc" { (f.description) } }
                         @if !f.tags.is_empty() {
                             div class="cluster" {
-                                @for t in &f.tags { a class=(format!("tag {}", range(t))) href=(link(ctx, "/foods", &[("tag", t)])) { (t) } }
+                                @for t in &f.tags { a class=(format!("tag {}", d.palette.get(t))) href=(link(ctx, "/foods", &[("tag", t)])) { (t) } }
                             }
                         }
                         @if !f.aliases.is_empty() { p class="muted small" { "Also called " (f.aliases.join(", ")) } }

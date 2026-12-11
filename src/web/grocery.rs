@@ -9,6 +9,7 @@ use uuid::Uuid;
 use super::{AppState, Ctx, FormData, HResult};
 use crate::core::grocery::{self as svc, ItemEdit, Target};
 use crate::core::{Error, catalog::Catalog, parse_date};
+use crate::views::Palette;
 use crate::views::grocery::{self as v, GenerateForm};
 
 pub fn member_routes() -> Router<AppState> {
@@ -75,7 +76,9 @@ async fn render_list(ctx: &Ctx, status: StatusCode, id: Uuid, error: Option<&str
 async fn render_list_as(ctx: &Ctx, status: StatusCode, id: Uuid, by_tag: bool, error: Option<&str>) -> HResult {
     let view = svc::list(&ctx.app.db, ctx.hh(), id).await?;
     let name = view.list.name.clone();
-    Ok(ctx.render_status(status, &name, v::list(ctx, &view, by_tag, error)))
+    // Aisle bands only show when grouped, so only then load the tag colours.
+    let palette = if by_tag { Palette::new(Catalog::load(&ctx.app.db, ctx.hh()).await?.tags()) } else { Palette::default() };
+    Ok(ctx.render_status(status, &name, v::list(ctx, &view, by_tag, &palette, error)))
 }
 
 async fn show(ctx: Ctx, Path(id): Path<Uuid>, Query(q): Query<ListQuery>) -> HResult {

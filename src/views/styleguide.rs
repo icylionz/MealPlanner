@@ -3,7 +3,7 @@
 
 use maud::{Markup, html};
 
-use super::{empty, icons, page_header, range, slot};
+use super::{empty, icons, page_header, slot, Palette};
 use crate::web::Ctx;
 
 fn swatch(name: &str, var: &str, ink: &str) -> Markup {
@@ -24,6 +24,7 @@ fn block(title: &str, body: Markup) -> Markup {
 }
 
 pub fn page(ctx: &Ctx) -> Markup {
+    let palette = Palette::new(["Produce", "Dairy", "Breakfast", "Lunch", "Dinner"]);
     html! {
         (page_header("Style guide", Some("Every shared component, in each state."), html! {
             a class="btn btn-primary" href="#buttons" { (icons::plus()) "Primary action" }
@@ -49,7 +50,7 @@ pub fn page(ctx: &Ctx) -> Markup {
                         span class=(format!("tag {r}")) { (name) }
                     }
                 }
-                p class="hint" { "Tags take a range from their name: Dairy is always " span class=(format!("tag {}", range("Dairy"))) { "Dairy" } ". Meal times: "
+                p class="hint" { "Each household tag keeps one colour on every page, like " span class=(format!("tag {}", palette.get("Dairy"))) { "Dairy" } ". Meal-time tags match their times: "
                     span class=(format!("tag {}", slot("07:30"))) { "7:30 am" } " "
                     span class=(format!("tag {}", slot("12:30"))) { "12:30 pm" } " "
                     span class=(format!("tag {}", slot("18:30"))) { "6:30 pm" } }
@@ -153,7 +154,7 @@ pub fn page(ctx: &Ctx) -> Markup {
                 div class="stack" {
                     @for (tag, items) in [("Produce", ["Onion", "Garlic cloves"]), ("Dairy", ["Milk", "Feta"]), ("", ["Dish soap", "Foil"])] {
                         section {
-                            div class=(format!("band {}", range(tag))) {
+                            div class=(format!("band {}", palette.get(tag))) {
                                 h3 { @if tag.is_empty() { "No tag" } @else { (tag) } }
                                 span class="count" { (items.len()) " left" }
                             }

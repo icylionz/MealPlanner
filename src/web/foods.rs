@@ -12,6 +12,7 @@ use crate::core::catalog::{Catalog, Filter};
 use crate::core::foods::{self, FoodInput, LineInput};
 use crate::core::{Error, recipe_import};
 use crate::units;
+use crate::views::Palette;
 use crate::views::foods::{self as v, FoodForm, LineRow};
 
 const PER_PAGE: usize = 40;
@@ -57,7 +58,8 @@ async fn list(ctx: Ctx, Query(q): Query<ListQuery>) -> HResult {
     if !filter.tag.is_empty() && !tags.contains(&filter.tag) {
         tags.push(filter.tag.clone());
     }
-    let d = v::ListPage { filter: &filter, foods: shown, tags, total: all.len(), page, pages };
+    let palette = Palette::new(cat.tags());
+    let d = v::ListPage { filter: &filter, palette: &palette, foods: shown, tags, total: all.len(), page, pages };
     Ok(ctx.render("Foods", v::list(&ctx, &d)))
 }
 
@@ -72,8 +74,10 @@ async fn detail(ctx: Ctx, Path(id): Path<Uuid>, Query(q): Query<DetailQuery>) ->
     let cat = Catalog::load(&ctx.app.db, hh).await?;
     let f = cat.get(id).ok_or(Error::NotFound)?;
     let servings = units::parse_amount(&q.servings).filter(|s| s.is_finite() && *s > 0.0).unwrap_or(f.servings);
+    let palette = Palette::new(cat.tags());
     let d = v::Detail {
         food: f,
+        palette: &palette,
         servings,
         lines: cat.lines(id, servings),
         steps: foods::steps(&ctx.app.db, hh, id).await?,
